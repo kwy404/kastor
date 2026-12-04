@@ -1,0 +1,447 @@
+{
+  "lang": "ja",
+  "htmlLang": "ja",
+  "ogLocale": "ja_JP",
+  "langName": "日本語",
+  "meta": {
+    "title": "ほぼ全てのDBに対応するTypeScript ORM | kastor",
+    "description": "素のTypeScriptで書いたスキーマから型を推論するTypeScript ORM。SQLデータベースとMongoDBを同じAPIで扱えます。",
+    "ogAlt": "kastor: ほぼ全てのデータベースに対応するTypeScript ORM"
+  },
+  "chrome": {
+    "skip": "本文へスキップ",
+    "nav": {
+      "playground": "プレイグラウンド",
+      "databases": "データベース",
+      "features": "機能",
+      "frameworks": "フレームワーク",
+      "migrate": "移行",
+      "api": "API",
+      "guides": "ガイド"
+    },
+    "navLabel": "メイン",
+    "menu": "メニュー",
+    "home": "kastor ホーム",
+    "github": "GitHub の kastor",
+    "npm": "npm の kastor",
+    "theme": "ライトとダークを切り替え",
+    "getStarted": "はじめる",
+    "search": "ドキュメントを検索",
+    "searchLabel": "サイト内を検索",
+    "searchPlaceholder": "ガイド、API、データベースを検索",
+    "searchResults": "検索結果",
+    "searchSuggestions": "候補",
+    "searchEmpty": "Kas が丸太の下まで探しましたが、まだ一致するものはありません。",
+    "searchEmptySub": "メソッド名、データベース名、フレームワーク名で試してみてください。",
+    "searchOpen": "開く",
+    "searchMove": "移動",
+    "searchClose": "閉じる",
+    "searchCloseButton": "検索を閉じる",
+    "dbLabel": "サンプルで使うデータベース",
+    "langLabel": "言語",
+    "copy": "コピー",
+    "copied": "コピーしました"
+  },
+  "foot": {
+    "about": "ほぼ全てのデータベースに対応する TypeScript ORM。ひとつのスキーマ、推論される型、10 種類のデータベースで同じクエリ。",
+    "changelog": "変更履歴",
+    "product": "製品",
+    "migrate": "移行",
+    "frameworks": "フレームワーク",
+    "guides": "ガイド",
+    "more": "kwy404 のその他のプロジェクト",
+    "links": {
+      "playground": "プレイグラウンド",
+      "databases": "対応データベース",
+      "features": "機能",
+      "studio": "Studio",
+      "start": "はじめる",
+      "api": "API リファレンス",
+      "guides": "すべてのガイド",
+      "pt": "Guias em portugu&ecirc;s",
+      "migrate": "kastor へ移行する",
+      "frameworks": "すべてのフレームワーク"
+    },
+    "madeBy": "作者",
+    "builtWith": "<a href=\"https://kwy404.github.io/monsoon/\">Monsoon</a>、<a href=\"https://kwy404.github.io/Voodoo.js/\">Voodoo.js</a>、<a href=\"https://kwy404.github.io/glyphfox/\">glyphfox</a> で作られています。MIT ライセンス。",
+    "kasSay": "Kas です。include のツリーごとにクエリは 1 回だけ、いつでも。さて、ダムの作業に戻ります。",
+    "kasButton": "kastor のビーバー、Kas にあいさつする"
+  },
+  "hero": {
+    "stamp": "0.2.1 の新機能",
+    "stampText": "10 種類のデータベース、ひとつのスキーマ",
+    "title": "<em class=\"kx-cut\">あらゆるデータベース</em>のための TypeScript ORM。",
+    "lead": "スキーマを素の TypeScript で書けば、入力するそばから型が使えます。生成の手順は不要。SQL データベースと MongoDB を、ひとつのクエリ API で扱えます。",
+    "tutorial": "チュートリアルを試す",
+    "start": "はじめる",
+    "install": "インストール",
+    "cutList": "カットリスト",
+    "entries": [
+      [
+        "5 ステップで試す",
+        "テーブル、リレーション、include、マイグレーションを、このブラウザ上で体験できます。"
+      ],
+      [
+        "プロジェクトを始める",
+        "インストールし、クライアントを作って、お使いのデータベースで最初のクエリを実行します。"
+      ],
+      [
+        "リファレンスを読む",
+        "すべてのメソッド、フィルター、エラーコード、CLI コマンドを例つきで紹介します。"
+      ]
+    ],
+    "entriesLabel": "次に進む場所",
+    "sceneLabel": "ビーバーの Kas が丸太のダムを積み上げています。各丸太の切り口にはテーブル名が刻まれています: users、posts、tags、post_tags。",
+    "logHint": "テーブルは丸太、リレーションは継ぎ目です。丸太の切り口を開くと、カラムが読めます。",
+    "columns": "カラム",
+    "relation": "結合先",
+    "stampFor": "刻印先"
+  },
+  "strip": {
+    "title": "データベースを選んでください。このページのすべての例がそれに合わせて変わります。"
+  },
+  "playground": {
+    "eyebrow": "ライブプレイグラウンド",
+    "title": "5 つの小さなステップで kastor を学ぶ",
+    "lead": "本物の kastor コンパイラがブラウザ上で動きます。各ステップでは小さな編集をひとつ求め、入力するたびに確認します。結果の型は TypeScript コンパイラから、SQL は選んだデータベースに合わせて生成されます。",
+    "modeLabel": "プレイグラウンドのモード",
+    "tutorial": "チュートリアル",
+    "examples": "サンプル",
+    "stepsLabel": "チュートリアルのステップ",
+    "stepCount": "ステップ {n} / {total}",
+    "back": "戻る",
+    "show": "答えを見る",
+    "next": "次へ",
+    "yourTurn": "あなたの番です。編集するか、「答えを見る」を押してください。",
+    "doneStep": "できました。次のステップへ進みましょう。",
+    "doneAll": "できました。これで一通りの流れです。",
+    "finish": "<strong>5 つのステップがすべて完了しました。</strong>kastor をインストールして、いま書いたスキーマをそのまま使いましょう。",
+    "finishCta": "プロジェクトを始める",
+    "examplesLabel": "サンプル",
+    "files": "ファイル",
+    "loading": "コンパイラを読み込み中",
+    "output": "出力",
+    "outType": "結果の型",
+    "outSql": "SQL",
+    "outMigration": "マイグレーション",
+    "outRows": "行",
+    "dbs": "データベース",
+    "sideBySide": "並べて表示",
+    "typeHere": "// 推論された型がここに表示されます",
+    "rowsNote": "サンプル行を投入したメモリ上の SQLite データベース (sql.js) でクエリを実行します。初回は約 1 MB を読み込みます。",
+    "run": "SQLite で実行",
+    "rowsLoading": "SQLite (sql.js) を読み込み、サンプル行を投入中",
+    "foot": "kastor {version} を、npm パッケージと同じソースからブラウザ向けにコンパイルしています。",
+    "footLive": "kastor {version} をソースからコンパイルし、TypeScript {ts} が型を検査します。すべてブラウザ内で完結します。",
+    "noscript": "プレイグラウンドには JavaScript が必要です。下の各ガイドでは、同じ API をハイライト付きのコードで確認できます。",
+    "typeErrors1": "型エラー 1 件",
+    "typeErrorsN": "型エラー {n} 件",
+    "checked": "{ms} ms で検査しました",
+    "schemaError": "スキーマエラー",
+    "compiledLoading": "コンパイル済み、TypeScript を読み込み中",
+    "noChecker": "// このブラウザでは型チェッカーを起動できませんでした。",
+    "noWorkers": "// 型チェッカーには Web Workers が必要です。",
+    "sqljsFail": "jsDelivr から sql.js を読み込めませんでした。"
+  },
+  "tutorial": [
+    {
+      "title": "テーブルを作る",
+      "text": "テーブルは素の TypeScript の値です。<code>users</code> に <code>name</code> カラムを追加してみましょう。たとえば <code>name: t.string().nullable(),</code> です。CREATE TABLE 文がそれに合わせて変わります。"
+    },
+    {
+      "title": "リレーションを追加する",
+      "text": "投稿にはそれぞれ著者が必要です。<code>posts</code> に <code>authorId: t.int().references(() =&gt; users.id),</code> を追加してください。マイグレーションに外部キーが加わります。"
+    },
+    {
+      "title": "関連する行を含める",
+      "text": "スキーマに <code>relations</code> が宣言されました。query.ts に <code>include: { posts: true }</code> を追加します。結果の型に <code>posts</code> が加わり、SQL は 1 つの文のままです。"
+    },
+    {
+      "title": "スキーマを変えて、マイグレーションを読む",
+      "text": "<code>posts</code> に <code>views: t.int().default(0),</code> を追加します。マイグレーションのタブには、<code>npx kastor migrate dev</code> が新しいデータベース向けに書き出す SQL が表示されます。既存のデータベースでは、差分だけが書き出されます。"
+    },
+    {
+      "title": "実行する",
+      "text": "「行」タブを開くと、このページ内の本物の SQLite データベース (サンプル行つき) でクエリを実行できます。そのあと別のデータベースを選んでみてください。SQL もそれに合わせて変わります。"
+    }
+  ],
+  "types": {
+    "eyebrow": "スキーマと型",
+    "title": "スキーマを書けば、すぐに型が手に入る",
+    "lead": "テーブルとリレーションは普通の TypeScript の値です。コンパイラがそこからすべての結果を推論するので、次のキー入力の時点でもう型が使えます。",
+    "points": [
+      [
+        "素の TypeScript。",
+        "独自のスキーマ言語も拡張機能も不要で、エディタはどの行も理解します。"
+      ],
+      [
+        "生成の手順なし。",
+        "変更のあとに再実行するものも、CI で忘れるものもありません。"
+      ],
+      [
+        "クエリに合わせた型。",
+        "include は結果にリレーションを加え、<code>select</code> は結果を絞り込みます。"
+      ],
+      [
+        "安全にリネーム。",
+        "カラム名を変えると、エディタ上で使用箇所がすべて浮かび上がります。"
+      ]
+    ],
+    "upToDate": "型は常に最新",
+    "tipHead": "生成ではなく、推論",
+    "tipLabel": "user の推論された型"
+  },
+  "includes": {
+    "eyebrow": "リレーション",
+    "title": "ネストした include を 1 回のクエリで",
+    "lead": "著者と最新の投稿をまとめて取得しても、kastor は使用中のデータベース向けに組み立てた 1 つの文を送ります。行ごとにクエリを発行することはありません。",
+    "foot": "呼び出しごとに 1 つの文。npm で配布されるものと同じコードが、ビルド時にコンパイルします。",
+    "points": [
+      [
+        "JSON 集計",
+        "PostgreSQL、MySQL、MariaDB、SQLite、SQL Server、Oracle で使われます。"
+      ],
+      [
+        "ひとつのパイプライン",
+        "MongoDB では <code>$lookup</code> ステージで構成されます。"
+      ],
+      [
+        "すべての階層で",
+        "それぞれ独自の where、orderBy、take、select を指定できます。"
+      ]
+    ],
+    "jointQuery": "クエリ",
+    "jointSql": "1 つの文"
+  },
+  "migrations": {
+    "eyebrow": "マイグレーション",
+    "title": "読んで分かるマイグレーション",
+    "lead": "スキーマを変えて、コマンドをひとつ実行するだけ。kastor が稼働中のデータベースとの差分を取り、計画を平易な言葉で説明し、レビューしてコミットできる SQL ファイルを書き出します。",
+    "points": [
+      [
+        "デフォルトで慎重。",
+        "失敗やデータ損失の恐れがある操作の前には警告し、リネームを削除として扱う前には確認します。"
+      ],
+      [
+        "素の SQL ファイル。",
+        "マイグレーションごとにフォルダがひとつ。変更内容を示すヘッダーがあり、隠れた処理はありません。"
+      ],
+      [
+        "CI 向けに設計。",
+        "<code>migrate deploy</code> は未適用のファイルを適用し、<code>migrate status</code> はずれを検出します。"
+      ],
+      [
+        "既存のデータベースがある場合は?",
+        "<code>db pull</code> がそこからスキーマを書き出し、<code>migrate baseline</code> がそれを取り込みます。"
+      ],
+      [
+        "Prisma からの移行ですか?",
+        "<code>kastor import prisma</code> が schema.prisma を変換し、履歴も引き継ぎます。<a href=\"{root}migrate-to-kastor.html\">移行ガイド</a>をご覧ください。"
+      ]
+    ],
+    "ringsTitle": "履歴を年輪ごとに読む",
+    "ringsLead": "マイグレーションはひとつひとつが年輪です。選ぶと、その年輪が残した SQL ファイルを読めます。",
+    "ringsLabel": "このスキーマのマイグレーション",
+    "rings": [
+      [
+        "init",
+        "users と posts を作成"
+      ],
+      [
+        "add_author",
+        "posts を users に結合"
+      ],
+      [
+        "add_slug_and_views",
+        "slug と views を追加"
+      ]
+    ]
+  },
+  "studio": {
+    "eyebrow": "Studio",
+    "title": "データを見て、編集して、構造をつかむ。",
+    "lead": "<code>npx kastor studio</code> を実行すると、手元のマシンでローカルの Web UI が開きます。すべてのテーブルの閲覧、フィルターと検索、行の編集、外部キーの辿り、データベース全体の図の確認ができます。",
+    "views": "Studio のビュー",
+    "data": "データ",
+    "diagram": "ER 図",
+    "altData": "posts テーブルを表示している kastor studio: フィルター、行、外部キー、操作",
+    "altDiagram": "users、posts、tags、post_tags とその外部キーを示す kastor studio の図",
+    "caption": "SQLite を使ったプレイグラウンドのスキーマでの <code>npx kastor studio</code> の実際のスクリーンショットです。",
+    "points": [
+      "非公開のセッショントークンつきで 127.0.0.1 上で動作し、あなた自身の設定を使います。",
+      "フィルター、テキスト検索、ページング、触れてはいけないデータ向けの読み取り専用モード。",
+      "実際のスキーマから描かれる図は、SVG としてダウンロードできます。"
+    ]
+  },
+  "runtimes": {
+    "eyebrow": "ランタイム",
+    "title": "コードが動く場所なら、どこでも動く",
+    "lead": "コアには Node 専用の import がなく、ドライバーも同梱しません。そのため kastor は、ドライバーが動く場所ならどこへでも行けます。サーバー、サーバーレス関数、そしてエッジです。",
+    "notes": {
+      "node": "18、20、22、24",
+      "bun": "bun:sqlite を内蔵",
+      "deno": "npm: 指定子",
+      "workers": "D1、Turso、Neon",
+      "vercel": "Node 関数とエッジ関数",
+      "netlify": "Functions とエッジ"
+    },
+    "fwTitle": "{n} のフレームワーク向け完全セットアップ",
+    "allSetups": "すべてのフレームワーク向けセットアップ",
+    "fwGuides": "フレームワークガイド"
+  },
+  "start": {
+    "eyebrow": "はじめる",
+    "title": "60 秒ではじめる",
+    "lead": "選んだデータベース向けの 3 ステップです。必要なのはチュートリアルのスキーマだけ。<code>src/db/schema.ts</code> に置いてください。",
+    "step1": "kastor とドライバーをインストールする",
+    "step2": "クライアントを作る",
+    "step3": "テーブルを作ってクエリを実行する",
+    "tabs": "データベース"
+  },
+  "matrix": {
+    "eyebrow": "対応データベース",
+    "title": "ひとつのスキーマ、10 種類のデータベース",
+    "lead": "どのアダプターも、すでにお使いのドライバーを受け取ります。同じクエリが各方言にコンパイルされます。include には JSON 集計、書き込んだ行の返却にはネイティブの方式、upsert にはネイティブの upsert を使います。",
+    "label": "データベース対応表",
+    "cols": [
+      "データベース",
+      "Import",
+      "ドライバー",
+      "Include",
+      "書き込んだ行",
+      "Upsert",
+      "ページング",
+      "トランザクション",
+      "マイグレーション"
+    ],
+    "yes": "対応",
+    "inList": "階層ごとの IN リスト",
+    "batch": "バッチ",
+    "note": "すべてのアダプターが共通の適合性テストスイートを共有し、CI で実際のデータベースに対して実行されます。サーバーレス Postgres (Neon、Supabase、Vercel Postgres) は pg 互換のプール経由で、PlanetScale は mysql2 経由で動作します。"
+  },
+  "tour": {
+    "eyebrow": "その他のすべて",
+    "title": "データ層に必要なものが、すべて揃う",
+    "lead": "さらに {n} の詳細を紹介します。どれも、対応するすべてのデータベースで動く実際のコードです。",
+    "label": "機能"
+  },
+  "features": {
+    "schema": [
+      "素の TypeScript で書くスキーマ",
+      "テーブル、カラム、インデックス、リレーションは普通の TypeScript の値です。覚えるスキーマ言語も、入れる拡張機能もなく、エディタはすでにどの行も理解しています。"
+    ],
+    "types": [
+      "入力しながら型が推論される",
+      "生成の手順はありません。カラムを変えれば、それに触れるすべてのクエリが次のキー入力で、エディタでも CI でも再検査され、再生成するものは何もありません。"
+    ],
+    "queries": [
+      "親しみやすく、見慣れたクエリ",
+      "findMany、findUnique、create、update、upsert、count、aggregate、groupBy を、where、select、orderBy、take、skip、cursor、distinct と組み合わせて使えます。フィルターは、声に出して言う文のように読めます。"
+    ],
+    "includes": [
+      "ネストした include を 1 回のクエリで",
+      "リレーションは、すべての SQL データベースで 1 つの文の中の JSON 集計として、MongoDB では 1 つのパイプラインの $lookup ステージとして読み込まれます。行ごとにクエリを発行することはありません。"
+    ],
+    "writes": [
+      "ネストした書き込み",
+      "子の行つきで行を作成したり、既存の行に接続したりを、1 回の呼び出しで行えます。kastor は作業を単一テーブルへの書き込みに分割し、1 つのトランザクション内で実行します。"
+    ],
+    "transactions": [
+      "トランザクションは 2 通りで",
+      "ひとつ前の結果に依存するステップがあるときはインタラクティブなコールバック、まとめて実行したいときはクエリの配列を使います。エラーが起きれば、すべてロールバックされます。"
+    ],
+    "raw-sql": [
+      "型つきの生 SQL",
+      "SQL のほうが書きやすいクエリは、SQL で書けます。テンプレートの値はパラメーターになり、文字列連結にはなりません。行の型は自分で宣言します。"
+    ],
+    "errors": [
+      "直し方を教えてくれるエラー",
+      "ドライバーのエラーは、安定したコード、平易な言葉のメッセージ、ヒントを備えた KastorError に変換されます。どのデータベースでも同じ形式です。"
+    ],
+    "migrations": [
+      "自動マイグレーション",
+      "kastor は TypeScript のスキーマを稼働中のデータベースと比較し、レビューや編集ができる読みやすい SQL ファイルを書き出します。カラム名の変更は確認の質問になり、黙って削除されることはありません。"
+    ],
+    "pull": [
+      "既存のデータベースは pull で取り込む",
+      "すでにあるデータベースに kastor を向ければ、リレーションを含む TypeScript のスキーマを書き出します。数分でクエリを始められます。"
+    ],
+    "soft-delete": [
+      "ソフトデリートとカーソルページング",
+      "テーブルに softDelete を指定すると、削除は代わりにタイムスタンプを記録し、include を含むあらゆる場所で除外されます。findPage は不透明なカーソルを返し、安定した無限スクロールを実現します。"
+    ]
+  },
+  "dbNotes": {
+    "postgres": "pg 互換のプール経由で、Neon、Supabase、Vercel Postgres も利用できます。",
+    "cockroach": "デフォルトで Serializable: kastor はリトライエラーを SERIALIZATION_FAILURE として扱います。",
+    "mysql": "PlanetScale は mysql2 経由で動作します。",
+    "mariadb": "mariadb ドライバー、または MariaDB サーバーに対する mysql2 で動作します。",
+    "sqlite": "同じアダプターで node:sqlite と bun:sqlite も使えます。",
+    "libsql": "クラウドの Turso、ローカルの file: URL と埋め込みレプリカに対応します。",
+    "d1": "D1 にはインタラクティブなトランザクションがありません。$transaction の配列形式は 1 つの D1 バッチとして実行され、コールバック形式はデフォルトで拒否されます。",
+    "mssql": "Azure SQL も同じドライバーで動作します。",
+    "oracle": "node-oracledb の thin モード: Instant Client のインストールは不要です。",
+    "mongodb": "キーはデフォルトで文字列として公開される ObjectId です。`mongodb(db, { ids: 'int' })` を指定すると、SQL と同じ数値のままになります。トランザクションにはレプリカセットが必要です (ローカルでは単一ノードでも動きます)。"
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "よくある質問",
+    "lead": "まだ疑問がありますか? <a href=\"https://github.com/kwy404/kastor/issues\">GitHub</a> で issue を開いてください。Kas が確認します。",
+    "items": [
+      [
+        "kastor はどのデータベースに対応していますか?",
+        "PostgreSQL、CockroachDB、MySQL、MariaDB、SQLite (better-sqlite3、node:sqlite、bun:sqlite)、libSQL と Turso、Cloudflare D1、SQL Server、Oracle、MongoDB に、ひとつのスキーマとひとつのクエリ API で対応しています。"
+      ],
+      [
+        "kastor に生成の手順やバイナリエンジンは必要ですか?",
+        "いいえ。型は入力するそばから TypeScript コンパイラがスキーマから推論し、クエリは素の JavaScript で SQL にコンパイルされます。CI で再生成するものも、ダウンロードするネイティブのファイルもありません。"
+      ],
+      [
+        "kastor はどのように N+1 クエリを避けていますか?",
+        "ネストした include は、ルートの呼び出しごとに 1 つの文で読み込まれます。すべての SQL データベースでは JSON 集計、MongoDB では $lookup ステージを持つ単一の集計パイプラインを使います。行ごとにクエリを発行することはありません。<a href=\"{root}avoid-n-plus-1-queries.html\">N+1 ガイド</a>をご覧ください。"
+      ],
+      [
+        "Prisma から kastor へはどう移行しますか?",
+        "<code>npx kastor import prisma</code> を実行して schema.prisma を TypeScript のスキーマに変換し、続けて <code>npx kastor migrate baseline --from-prisma prisma/migrations</code> を実行すると、Prisma がすでに適用したマイグレーションが記録されたまま残ります。データは一切移動しません。<a href=\"{root}migrate-from-prisma.html\">Prisma 移行ガイド</a>ではすべてのクライアント呼び出しの対応を示し、<a href=\"{root}migrate-to-kastor.html\">移行ハブ</a>では Drizzle、TypeORM、Sequelize、Knex、Mongoose、Laravel、Django、Rails を扱っています。"
+      ],
+      [
+        "既存のデータベースで kastor を使えますか?",
+        "はい。<code>npx kastor db pull</code> を実行すると、稼働中のデータベースをイントロスペクトして、リレーションを含む TypeScript のスキーマファイルが生成され、すぐにクエリを始められます。準備ができたら、その先はマイグレーションに任せられます。"
+      ],
+      [
+        "kastor はどのドライバーをインストールしますか?",
+        "ひとつもありません。kastor はデータベースドライバーを同梱しません。使いたいもの (<code>pg</code>、<code>mysql2</code>、<code>better-sqlite3</code>、<code>mssql</code>、<code>oracledb</code>、<code>mongodb</code> など) を自分でインストールし、そのインスタンスをアダプターに渡します。ドライバーはオプションの peer dependency です。"
+      ],
+      [
+        "kastor はサーバーレスやエッジのランタイムで動きますか?",
+        "はい、ドライバーが動く場所ならどこでも動きます。D1 を使う Cloudflare Workers、HTTP 経由の Turso、pg 互換のプール経由の Neon、Supabase、Vercel Postgres、bun:sqlite を使う Bun、npm 指定子を使う Deno などです。コアには Node 専用の import がありません。"
+      ],
+      [
+        "kastor は無料ですか?",
+        "はい。kastor は MIT ライセンスのオープンソースで、CLI、マイグレーション、studio も含まれます。"
+      ]
+    ]
+  },
+  "closing": {
+    "title": "最初の一本を、置こう。",
+    "text": "インストールひとつ、スキーマファイルひとつで、データベースはエンドツーエンドで型付けされます。",
+    "cta": "はじめる"
+  },
+  "fwTags": {
+    "nextjs": "App Router、サーバーコンポーネント、server actions",
+    "nuxt": "Nitro のサーバールート",
+    "sveltekit": "load 関数と form actions",
+    "remix": "フレームワークモードの loader と action",
+    "astro": "オンデマンドのページとエンドポイント",
+    "express": "プロセスごとにクライアントをひとつ",
+    "fastify": "インスタンスをデコレートする",
+    "nestjs": "グローバルモジュールとプロバイダー",
+    "hono": "Node、Bun、Deno、Workers",
+    "adonisjs": "Lucid の隣、または代わりに使うサービスモジュール",
+    "bun": "bun:sqlite、インストールするドライバーなし",
+    "deno": "npm 指定子",
+    "workers": "D1、またはプーラー経由の Postgres",
+    "electron": "メインプロセスの SQLite、型付き IPC",
+    "lambda": "ウォーム状態の呼び出し間で再利用"
+  }
+}

@@ -15,7 +15,8 @@ import { diffSchemas } from '../../../src/migrate/diff';
 import { planStatements } from '../../../src/migrate/engine';
 
 export { kastor, table, t, one, many, index, uniqueIndex, sql, isTable, toSchemaIR, sortByDependencies };
-export const VERSION = '0.2.0';
+declare const __KASTOR_VERSION__: string;
+export const VERSION = __KASTOR_VERSION__;
 
 export const DIALECTS: Record<string, Dialect<any>> = {
   postgres: postgresDialect,
@@ -43,6 +44,16 @@ export function planCreate(id: string, tables: Record<string, unknown>): string[
   const empty: SchemaIR = { tables: [], enums: [] };
   const { ops } = diffSchemas(empty, target, { dialect });
   return planStatements(dialect, empty, ops).flatMap((step) => step.statements);
+}
+
+/** The statements `migrate dev` writes to go from one schema to the next. */
+export function planChange(id: string, from: Record<string, unknown>, to: Record<string, unknown>): string[] {
+  const dialect = DIALECTS[id];
+  if (!dialect) throw new Error(`Unknown database ${id}`);
+  const before = toSchemaIR(from);
+  const after = toSchemaIR(to);
+  const { ops } = diffSchemas(before, after, { dialect });
+  return planStatements(dialect, before, ops).flatMap((step) => step.statements);
 }
 
 interface SqlJsStatement {

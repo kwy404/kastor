@@ -1,33 +1,37 @@
-// The home page: the lit K hero, the database switcher, the playground with
-// its five step tutorial, the product story (types, includes, migrations,
-// studio), 60 second starts, the support matrix, the feature tour, runtimes
-// and the FAQ.
+// The home page, in four languages: the timber yard hero, the database
+// stamps, the playground with its five step tutorial, the product story
+// (types, includes, migrations with growth rings, studio), 60 second starts,
+// the support matrix, the feature tour, runtimes and the FAQ. Prose comes
+// from scripts/site/i18n/<lang>.json; code samples are the same everywhere.
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { litMark } from './art/brand.mjs';
 import { DATABASES, RUNTIMES } from './art/icons.mjs';
+import { LOGS, SCENE, heroScene, kerf, logStack, ringSlice } from './art/linocut.mjs';
 import { DB_INFO } from './content/databases.mjs';
 import { FEATURES } from './content/features.mjs';
 import { FRAMEWORKS } from './content/frameworks.mjs';
 import { PRESETS, TUTORIAL } from './playground/presets.mjs';
-import { AUTHOR_GH, AUTHOR_IN, GITHUB, NPM, SITE, UPDATED, VERSION, dbIcon, esc, icon, rtIcon, ui } from './layout.mjs';
+import { AUTHOR_GH, AUTHOR_IN, GITHUB, NPM, SITE, UPDATED, VERSION, dbIcon, esc, icon, rtIcon, strings, ui } from './layout.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
-function eyebrow(iconName, label) {
-  return `<p class="eyebrow">${icon(iconName, 'bic eb-ic')}<span>${label}</span></p>`;
+/** Replaces {name} placeholders. */
+const fill = (s, vars) => String(s).replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`));
+
+function eyebrow(iconName, label, no) {
+  return `<p class="eyebrow">${no ? `<span class="eb-no">No. ${String(no).padStart(2, '0')}</span>` : ''}${icon(iconName, 'bic eb-ic')}<span>${label}</span></p>`;
 }
 
-function secHead(iconName, label, title, lead, id, center = false) {
+function secHead(iconName, label, title, lead, id, { center = false, no = 0 } = {}) {
   return `<header class="sec-head${center ? ' sec-head-c' : ''}">
-  ${eyebrow(iconName, label)}
+  ${eyebrow(iconName, label, no)}
   <h2 id="${id}-title">${title}</h2>
   ${lead ? `<p class="lead">${lead}</p>` : ''}
 </header>`;
 }
 
-function copyBox(id, cmd, label, extra = '') {
-  return `<div class="install${extra}" role="group" aria-label="${label}"><code id="${id}"><span class="install-p" aria-hidden="true">$</span> ${esc(cmd)}</code><button type="button" class="k-copy" v-copy="${esc(cmd)}" aria-label="Copy: ${esc(cmd)}">${ui('copy')}<span class="sr-only">Copy</span></button></div>`;
+function copyBox(id, cmd, label, t, extra = '') {
+  return `<div class="install${extra}" role="group" aria-label="${label}"><code id="${id}"><span class="install-p" aria-hidden="true">$</span> ${esc(cmd)}</code><button type="button" class="k-copy" v-copy="${esc(cmd)}" aria-label="${t.chrome.copy}: ${esc(cmd)}">${ui('copy')}<span class="sr-only">${t.chrome.copy}</span></button></div>`;
 }
 
 /** Shiki output of `frame`, without the frame: just the highlighted pre. */
@@ -36,54 +40,46 @@ function hl(frame, code, lang = 'ts') {
   return /<pre class="shiki"[\s\S]*<\/pre>/.exec(html)[0];
 }
 
-/** A window: traffic lights, a file tab and a body. */
+/** Three cut log ends in place of window dots. */
+const ENDS = '<span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+
+/** A window: log ends, a file tab and a body. */
 function win(title, body, { lang = 'ts', cls = '', tabs = '' } = {}) {
-  return `<div class="win ${cls}"><div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>${tabs || `<span class="win-title">${fileBadge(lang)}<span>${esc(title)}</span></span>`}</div><div class="win-body">${body}</div></div>`;
+  return `<div class="win ${cls}"><div class="win-bar">${ENDS}${tabs || `<span class="win-title">${fileBadge(lang)}<span>${esc(title)}</span></span>`}</div><div class="win-body">${body}</div></div>`;
 }
 
-function checks(items) {
-  return `<ul class="feat-list">${items.map(([ic, strong, text]) => `<li>${icon(ic, 'bic fl-ic')}<span><strong>${strong}</strong> ${text}</span></li>`).join('')}</ul>`;
+function checks(items, icons) {
+  return `<ul class="feat-list">${items.map(([strong, text], i) => `<li><span class="fl-tile">${icon(icons[i], 'bic fl-ic')}</span><span><strong>${strong}</strong> ${text}</span></li>`).join('')}</ul>`;
 }
 
-export const FAQ = [
-  {
-    q: 'Which databases does kastor support?',
-    a: 'PostgreSQL, CockroachDB, MySQL, MariaDB, SQLite (better-sqlite3, node:sqlite, bun:sqlite), libSQL and Turso, Cloudflare D1, SQL Server, Oracle and MongoDB, with one schema and one query API.',
-  },
-  {
-    q: 'Does kastor need a generate step or a binary engine?',
-    a: 'No. Types are inferred from the schema by the TypeScript compiler as you type, and queries are compiled to SQL in plain JavaScript. There is nothing to regenerate in CI and nothing native to download.',
-  },
-  {
-    q: 'How does kastor avoid N+1 queries?',
-    a: 'Nested includes load in one statement per root call: JSON aggregation on every SQL database and a single aggregation pipeline with $lookup stages on MongoDB. Never one query per row. See <a href="avoid-n-plus-1-queries.html">the N+1 guide</a>.',
-  },
-  {
-    q: 'How do I migrate from Prisma to kastor?',
-    a: 'Run <code>npx kastor import prisma</code> to turn schema.prisma into a TypeScript schema, then <code>npx kastor migrate baseline --from-prisma prisma/migrations</code> so the migrations Prisma already applied stay recorded. Your data never moves. The <a href="migrate-from-prisma.html">Prisma migration guide</a> maps every client call, and the <a href="migrate-to-kastor.html">migration hub</a> covers Drizzle, TypeORM, Sequelize, Knex, Mongoose, Laravel, Django and Rails.',
-  },
-  {
-    q: 'Can I use kastor with an existing database?',
-    a: 'Yes. Run <code>npx kastor db pull</code> to introspect the live database into a TypeScript schema file, relations included, then query it right away. Migrations can take over from there when you are ready.',
-  },
-  {
-    q: 'Which drivers does kastor install?',
-    a: 'None. kastor ships no database drivers: you install the one you want (<code>pg</code>, <code>mysql2</code>, <code>better-sqlite3</code>, <code>mssql</code>, <code>oracledb</code>, <code>mongodb</code> and so on) and pass its instance to the adapter. Drivers are optional peer dependencies.',
-  },
-  {
-    q: 'Does kastor work on serverless and edge runtimes?',
-    a: 'Yes, wherever the driver works: Cloudflare Workers with D1, Turso over HTTP, Neon, Supabase and Vercel Postgres through pg compatible pools, Bun with bun:sqlite and Deno with npm specifiers. The core has no Node only imports.',
-  },
-  {
-    q: 'Is kastor free?',
-    a: 'Yes. kastor is open source under the MIT license, including the CLI, migrations and the studio.',
-  },
-];
+/** The FAQ of a language, with links made relative to the page. */
+export function faqItems(lang = 'en') {
+  const root = lang === 'en' ? '' : '../';
+  return strings(lang).faq.items.map(([q, a]) => ({ q, a: fill(a, { root }) }));
+}
+/** English FAQ, used by the search index. */
+export const FAQ = faqItems('en');
 
-export function homeJsonLd(guides) {
+export function homeJsonLd(guides, lang = 'en') {
+  const t = strings(lang);
+  const url = SITE + (lang === 'en' ? '' : `${lang}/`);
   return {
     '@context': 'https://schema.org',
     '@graph': [
+      {
+        '@type': 'SoftwareSourceCode',
+        name: 'kastor',
+        alternateName: 'kastor-orm',
+        description: t.meta.description,
+        url,
+        codeRepository: GITHUB,
+        programmingLanguage: 'TypeScript',
+        runtimePlatform: 'Node.js 18+, Bun, Deno, Cloudflare Workers',
+        license: 'https://opensource.org/licenses/MIT',
+        version: VERSION,
+        author: { '@type': 'Person', name: 'Alexandre Kohler', url: AUTHOR_GH },
+        inLanguage: t.htmlLang,
+      },
       {
         '@type': 'SoftwareApplication',
         name: 'kastor',
@@ -93,7 +89,7 @@ export function homeJsonLd(guides) {
         operatingSystem: 'Node.js 18+, Bun, Deno, Cloudflare Workers',
         softwareVersion: VERSION,
         license: 'https://opensource.org/licenses/MIT',
-        url: SITE,
+        url,
         downloadUrl: NPM,
         codeRepository: GITHUB,
         programmingLanguage: 'TypeScript',
@@ -102,10 +98,11 @@ export function homeJsonLd(guides) {
         author: { '@type': 'Person', name: 'Alexandre Kohler', url: AUTHOR_GH, sameAs: [AUTHOR_GH, AUTHOR_IN] },
         dateModified: UPDATED,
       },
-      { '@type': 'WebSite', name: 'kastor', url: SITE, inLanguage: ['en', 'pt-BR'] },
+      { '@type': 'WebSite', name: 'kastor', url: SITE, inLanguage: ['en', 'pt-BR', 'es', 'ja'] },
       {
         '@type': 'FAQPage',
-        mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })),
+        inLanguage: t.htmlLang,
+        mainEntity: faqItems(lang).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })),
       },
       {
         '@type': 'ItemList',
@@ -120,44 +117,58 @@ export function homeJsonLd(guides) {
 
 // ---------- Hero ----------
 
-function hero() {
-  const entries = [
-    ['#playground', 'Try it in five steps', 'A table, a relation, an include and a migration, right here in the browser.'],
-    ['#start', 'Start a project', 'Install, create the client and run a first query on your database.'],
-    ['api.html', 'Read the reference', 'Every method, filter, error code and CLI command, with examples.'],
-  ]
-    .map(([href, t, d]) => `<li><a href="${href}" class="entry"><span class="entry-t">${t}${ui('arrow', 'ic entry-go')}</span><span class="entry-d">${d}</span></a></li>`)
+/** Columns of the four stamped logs, from the playground schema. */
+const LOG_TABLES = {
+  users: { cols: [['id', 't.id()'], ['email', 't.string(255).unique()'], ['name', 't.string().nullable()'], ['role', "t.enum(['user', 'admin'])"], ['createdAt', 't.datetime().defaultNow()']], joins: ['posts'] },
+  posts: { cols: [['id', 't.id()'], ['title', 't.string(200)'], ['published', 't.boolean().default(false)'], ['views', 't.int().default(0)'], ['authorId', 't.int().references(() => users.id)']], joins: ['users', 'post_tags'] },
+  tags: { cols: [['id', 't.id()'], ['name', 't.string(50).unique()']], joins: ['post_tags'] },
+  post_tags: { cols: [['postId', 't.int().references(() => posts.id)'], ['tagId', 't.int().references(() => tags.id)']], joins: ['posts', 'tags'] },
+};
+
+function hero(t, root) {
+  const h = t.hero;
+  const hrefs = ['#playground', '#start', `${root}api.html`];
+  const entries = h.entries
+    .map(([title, d], i) => `<li><a href="${hrefs[i]}" class="entry"><span class="entry-no" aria-hidden="true">${String.fromCharCode(65 + i)}</span><span class="entry-t">${title}${ui('arrow', 'ic entry-go')}</span><span class="entry-d">${d}</span></a></li>`)
     .join('');
-  return `<section class="k-hero" aria-labelledby="hero-title">
-  <div class="hero-grid" aria-hidden="true"></div>
+  const logs = LOGS.filter(([, , label]) => label)
+    .map(([x, y, label]) => {
+      const tb = LOG_TABLES[label];
+      const cols = tb.cols.map(([c, def]) => `<li><code>${c}</code><span>${esc(def)}</span></li>`).join('');
+      const left = ((x / SCENE.w) * 100).toFixed(2);
+      const top = (((y - SCENE.y0) / SCENE.h) * 100).toFixed(2);
+      return `<div class="kx-logpin" style="--x:${left}%;--y:${top}%"><button type="button" class="kx-logbtn" aria-expanded="false" aria-controls="log-${label}" data-log-btn><span class="sr-only">${label}: ${tb.cols.length} ${h.columns}</span></button><div class="kx-logcard" id="log-${label}" hidden><p class="kx-logcard-h"><code>${label}</code><span>${tb.cols.length} ${h.columns}</span></p><ul>${cols}</ul><p class="kx-logcard-j">${ui('arrow')}${h.relation} ${tb.joins.map((j) => `<code>${j}</code>`).join(', ')}</p></div></div>`;
+    })
+    .join('');
+  return `<section class="k-hero kx-hero" aria-labelledby="hero-title">
   <div class="wrap hero-in">
     <div class="hero-text">
-      <a href="${GITHUB}/blob/main/CHANGELOG.md" class="hero-pill"><span class="hp-new">New</span><span>kastor ${VERSION}: ten databases, one schema</span>${ui('chevron')}</a>
-      <h1 id="hero-title">The TypeScript ORM for <span class="hl">every database</span>.</h1>
-      <p class="lead">Write your schema in plain TypeScript and the types are there as you type. No generate step. One query API on SQL databases and MongoDB.</p>
+      <a href="${GITHUB}/blob/main/CHANGELOG.md" class="hero-pill"><span class="hp-new">${h.stamp}</span><span>${h.stampText}</span>${ui('chevron')}</a>
+      <h1 id="hero-title">${h.title}</h1>
+      <p class="lead">${h.lead}</p>
       <div class="hero-cta">
-        <a href="#playground" class="btn btn-lg btn-solid">${ui('play')}Try the tutorial</a>
-        <a href="#start" class="btn btn-lg btn-line">Get started${ui('arrow')}</a>
-        ${copyBox('install-cmd', 'npm i kastor-orm', 'Install', ' install-pill')}
+        <a href="#playground" class="btn btn-lg btn-solid">${ui('play')}${h.tutorial}</a>
+        <a href="#start" class="btn btn-lg btn-line">${h.start}${ui('arrow')}</a>
+        ${copyBox('install-cmd', 'npm i kastor-orm', h.install, t, ' install-pill')}
       </div>
     </div>
-    <ul class="hero-entries" aria-label="Where to go next">${entries}</ul>
+    <nav class="kx-cutlist" aria-label="${h.entriesLabel}"><p class="kx-cutlist-h" aria-hidden="true">${h.cutList}</p><ol class="hero-entries">${entries}</ol></nav>
   </div>
-  <div class="stage" aria-hidden="true">
-    <div class="stage-rays"></div>
-    <div class="stage-floor"></div>
-    <div class="stage-mark">${litMark({ vars: true, id: 'hero-k' })}</div>
+  <div class="kx-stage"><div class="kx-print">
+    <p class="sr-only">${h.sceneLabel}</p>
+    ${heroScene({ id: 'hero' })}
+    ${logs}
     <div class="season-stage" data-season-stage><img class="ss-accent brand-light" data-season-art="accent" width="600" height="480" alt="" hidden><img class="ss-accent brand-dark" data-season-art="accent-dark" width="600" height="480" alt="" hidden><img class="ss-kas brand-light" data-season-art="mascot" width="512" height="512" alt="" hidden><img class="ss-kas brand-dark" data-season-art="mascot-dark" width="512" height="512" alt="" hidden></div>
-    <div class="stage-line"></div>
-  </div>
+  </div></div>
+  <p class="wrap kx-hint">${ui('info')}<span>${h.logHint}</span></p>
 </section>`;
 }
 
-function logoStrip() {
+function logoStrip(t) {
   const items = DATABASES.map((d) => `<li><button type="button" class="strip-db" data-db="${d.id}" :aria-pressed="S.db === '${d.id}' ? 'true' : 'false'" aria-pressed="${d.id === 'postgres'}" @click="setDb('${d.id}')">${dbIcon(d.id, 'dbic strip-ic')}<span>${esc(d.name)}</span></button></li>`).join('');
   return `<section class="strip" aria-labelledby="strip-title" v-data="{}">
   <div class="wrap">
-    <h2 id="strip-title" class="strip-title">Pick your database. Every example on this page follows.</h2>
+    <h2 id="strip-title" class="strip-title">${ui('database')}<span>${t.strip.title}</span></h2>
     <ul class="strip-list">${items}</ul>
   </div>
 </section>`;
@@ -205,23 +216,19 @@ const TYPES_TIP = `const user: {
   }[]
 } | null`;
 
-function storyTypes(frame) {
+function storyTypes(frame, t) {
+  const s = t.types;
   const app = hl(frame, TYPES_APP).replace(/<span style="([^"]*)">user<\/span>/, '<span class="hover-tok" style="$1">user</span>');
   return `<section class="story" id="types" aria-labelledby="types-title">
   <div class="wrap story-in">
     <div class="story-copy">
-      ${secHead('types', 'Schema and types', 'Write a schema, get types instantly', 'Tables and relations are ordinary TypeScript values. The compiler infers every result from them, so the types are already there on the next keystroke.', 'types')}
-      ${checks([
-        ['schema', 'Plain TypeScript.', 'No schema language, no extension, and your editor understands every line.'],
-        ['no-codegen', 'No generate step.', 'Nothing to rerun after a change, nothing to forget in CI.'],
-        ['relations', 'Shaped by the query.', 'Includes add relations to the result, <code>select</code> narrows it.'],
-        ['errors', 'Rename safely.', 'Rename a column and every call site lights up in the editor.'],
-      ])}
+      ${secHead('types', s.eyebrow, s.title, s.lead, 'types', { no: 2 })}
+      ${checks(s.points, ['schema', 'no-codegen', 'relations', 'errors'])}
     </div>
     <div class="story-vis vis-types">
       ${win('src/db/schema.ts', hl(frame, TYPES_SCHEMA), { cls: 'win-back' })}
-      <div class="win win-front"><div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">${fileBadge('ts')}<span>src/app.ts</span></span><span class="win-badge">${ui('check')}Types up to date</span></div><div class="win-body">${app}
-        <div class="type-tip" role="note" aria-label="Inferred type of user"><p class="tip-head">${ui('spark')}Inferred, not generated</p>${hl(frame, TYPES_TIP)}</div>
+      <div class="win win-front"><div class="win-bar">${ENDS}<span class="win-title">${fileBadge('ts')}<span>src/app.ts</span></span><span class="win-badge">${ui('check')}${s.upToDate}</span></div><div class="win-body">${app}
+        <div class="type-tip" role="note" aria-label="${s.tipLabel}"><p class="tip-head">${ui('spark')}${s.tipHead}</p>${hl(frame, TYPES_TIP)}</div>
       </div></div>
     </div>
   </div>
@@ -241,8 +248,26 @@ const INCLUDE_QUERY = `const authors = await db.users.findMany({
   },
 })`;
 
-/** Compiles the include query with the real compiler bundled for the playground. */
-async function compileIncludes() {
+/** The schema in three steps of its history, for the growth rings. */
+const HISTORY = [
+  `export const users = table('users', {
+  id: t.id(),
+  email: t.string(255).unique(),
+  name: t.string().nullable(),
+  role: t.enum(['user', 'admin']).default('user'),
+  createdAt: t.datetime().defaultNow(),
+})
+export const posts = table('posts', {
+  id: t.id(),
+  title: t.string(200),
+  published: t.boolean().default(false),
+})`,
+];
+HISTORY.push(HISTORY[0].replace("  published: t.boolean().default(false),\n})", "  published: t.boolean().default(false),\n  authorId: t.int().references(() => users.id),\n})"));
+HISTORY.push(HISTORY[1].replace("  title: t.string(200),\n", "  title: t.string(200),\n  slug: t.string(220).unique(),\n  views: t.int().default(0),\n"));
+
+/** Compiles the include example and the migration history with the real code bundled for the playground. */
+async function compileExamples() {
   try {
     const asset = (f) => pathToFileURL(join(ROOT, 'docs', 'assets', f)).href;
     const K = await import(asset('pg-kastor.js'));
@@ -250,41 +275,46 @@ async function compileIncludes() {
     const { SCHEMA } = await import(asset('pg-presets.js'));
     const parsed = app.evalSchema(SCHEMA);
     const executor = { query: async () => ({ rows: [] }), transaction: async (fn) => fn(executor) };
-    const out = {};
+    const includes = {};
     for (const id of ['postgres', 'mysql', 'sqlite', 'mssql', 'oracle', 'mongodb']) {
       const db = K.kastor({ adapter: { dialect: K.DIALECTS[id], executor }, schema: parsed.tables, relations: parsed.relations });
       const [st] = await app.evalQuery(INCLUDE_QUERY.replace(/^const authors = await /, ''))(db, K.sql).toSQL();
-      out[id] = id === 'mongodb' ? JSON.stringify(JSON.parse(st.sql), null, 2) : app.formatSql(st.sql);
+      includes[id] = id === 'mongodb' ? JSON.stringify(JSON.parse(st.sql), null, 2) : app.formatSql(st.sql);
     }
-    return out;
+    const tables = HISTORY.map((src) => app.evalSchema(src).tables);
+    const rings = tables.map((to, i) => K.planChange('postgres', i ? tables[i - 1] : {}, to).map((s) => `${s};`).join('\n\n'));
+    return { includes, rings };
   } catch (e) {
-    console.warn(`home: could not compile the include example (${e.message})`);
-    return null;
+    console.warn(`home: could not compile the examples (${e.message})`);
+    return { includes: null, rings: null };
   }
 }
-const INCLUDE_SQL = await compileIncludes();
+let COMPILED = { includes: null, rings: null };
+/** Compiles the examples once the playground bundle for this build exists. */
+export async function prepareHome() {
+  COMPILED = await compileExamples();
+}
 
-function storyIncludes(frame) {
+function storyIncludes(frame, t) {
+  const s = t.includes;
+  const INCLUDE_SQL = COMPILED.includes;
   const ids = INCLUDE_SQL ? Object.keys(INCLUDE_SQL) : [];
   const name = (id) => DATABASES.find((d) => d.id === id).name;
   const tabs = ids.map((id, i) => `<button type="button" role="tab" class="seg-tab" id="inc-t-${id}" aria-controls="inc-p-${id}" :aria-selected="incDb(S.db) === '${id}' ? 'true' : 'false'" aria-selected="${i === 0}" @click="setDb('${id}')">${dbIcon(id)}<span>${esc(name(id))}</span></button>`).join('');
   const panels = ids.map((id, i) => `<div role="tabpanel" class="inc-panel" id="inc-p-${id}" aria-labelledby="inc-t-${id}" v-show="incDb(S.db) === '${id}'"${i ? ' style="display:none"' : ''}>${hl(frame, INCLUDE_SQL[id], id === 'mongodb' ? 'json' : 'sql')}</div>`).join('');
   const out = INCLUDE_SQL
-    ? `<div class="win win-sql" v-data="{}"><div class="win-bar win-bar-tabs" role="tablist" aria-label="Database">${tabs}</div><div class="win-body">${panels}</div><p class="win-foot">${ui('check')}One statement per call. Compiled at build time by the same code that ships on npm.</p></div>`
+    ? `<div class="win win-sql" v-data="{}"><div class="win-bar win-bar-tabs" role="tablist" aria-label="${t.start.tabs}">${tabs}</div><div class="win-body">${panels}</div><p class="win-foot">${ui('check')}${s.foot}</p></div>`
     : '';
+  const icons = ['database', 'one-query', 'query'];
   return `<section class="story story-rev" id="includes" aria-labelledby="includes-title">
   <div class="wrap">
-    ${secHead('one-query', 'Relations', 'Nested includes in one query', 'Ask for authors and their latest posts and kastor sends one statement, built for the database you run. Never one query per row.', 'includes', true)}
+    ${secHead('one-query', s.eyebrow, s.title, s.lead, 'includes', { center: true, no: 3 })}
     <div class="inc-grid">
       ${win('src/feed.ts', hl(frame, INCLUDE_QUERY), { cls: 'win-q' })}
-      <div class="inc-arrow" aria-hidden="true">${ui('arrow')}</div>
+      <div class="inc-arrow" aria-hidden="true"><svg viewBox="0 0 64 40" class="kx-joint"><path d="M2 8h22l6 8h4l6-8h22v24H40l-6-8h-4l-6 8H2z"/></svg></div>
       ${out}
     </div>
-    <div class="inc-points">
-      <p>${icon('database', 'bic')}<span><strong>JSON aggregation</strong> on PostgreSQL, MySQL, MariaDB, SQLite, SQL Server and Oracle.</span></p>
-      <p>${icon('one-query', 'bic')}<span><strong>One pipeline</strong> with <code>$lookup</code> stages on MongoDB.</span></p>
-      <p>${icon('query', 'bic')}<span><strong>Every level</strong> takes its own where, orderBy, take and select.</span></p>
-    </div>
+    <div class="inc-points">${s.points.map(([strong, text], i) => `<p><span class="fl-tile">${icon(icons[i], 'bic')}</span><span><strong>${strong}</strong> ${text}</span></p>`).join('')}</div>
   </div>
 </section>`;
 }
@@ -313,23 +343,6 @@ const MIGRATE_OUT = `<span class="t-p">$</span> npx kastor migrate dev --name ad
 <span class="t-ok">ok</span>    Wrote <span class="t-b">kastor/migrations/20261014093012_add_slug_and_views/migration.sql</span>
 <span class="t-ok">ok</span>    Applied <span class="t-b">20261014093012_add_slug_and_views</span> <span class="t-d">41 ms</span>`;
 
-const MIGRATE_SQL = `-- Migration 20261014093012_add_slug_and_views
--- Written by kastor 0.2.0 for postgres.
---
--- Changes:
---   + Add column posts.slug
---   + Add column posts.views
---   + Create unique index posts_slug_key on posts (slug)
-
--- Add column posts.slug
-ALTER TABLE "posts" ADD COLUMN "slug" varchar(220) NOT NULL;
-
--- Add column posts.views
-ALTER TABLE "posts" ADD COLUMN "views" integer DEFAULT 0 NOT NULL;
-
--- Create unique index posts_slug_key on posts (slug)
-CREATE UNIQUE INDEX "posts_slug_key" ON "posts" ("slug");`;
-
 const MIGRATE_DIFF = `export const posts = table('posts', {
   id: t.id(),
   title: t.string(200),
@@ -338,66 +351,83 @@ const MIGRATE_DIFF = `export const posts = table('posts', {
   published: t.boolean().default(false),
 })`;
 
-function storyMigrations(frame) {
+/** The end grain slice: one ring per migration, its SQL file below. */
+function growthRings(frame, t) {
+  const s = t.migrations;
+  const rings = COMPILED.rings;
+  if (!rings) return '';
+  const n = rings.length;
+  const stamps = ['20261012', '20261013', '20261014'];
+  const opts = s.rings
+    .map(([nameTxt, label], i) => `<button type="button" role="radio" class="kx-ringbtn" data-ring="${i}" aria-checked="${i === n - 1}" tabindex="${i === n - 1 ? 0 : -1}"><span class="kx-ringdot" aria-hidden="true">${i + 1}</span><span class="kx-ringtxt"><code>${stamps[i]}_${nameTxt}</code><span>${label}</span></span></button>`)
+    .join('');
+  const panels = rings.map((sql, i) => `<div class="kx-ringsql" data-ring-panel="${i}"${i === n - 1 ? '' : ' hidden'}>${frame(sql, { lang: 'sql', title: `${stamps[i]}_${s.rings[i][0]}/migration.sql`, compact: true })}</div>`).join('');
+  return `<div class="kx-rings" data-rings>
+  <div class="kx-rings-art">${ringSlice(n, { id: 'mig' })}</div>
+  <div class="kx-rings-copy">
+    <h3>${s.ringsTitle}</h3>
+    <p>${s.ringsLead}</p>
+    <div class="kx-ringlist" role="radiogroup" aria-label="${s.ringsLabel}">${opts}</div>
+  </div>
+  <div class="kx-rings-out">${panels}</div>
+</div>`;
+}
+
+function storyMigrations(frame, t, root) {
+  const s = t.migrations;
   const diff = hl(frame, MIGRATE_DIFF).replace(/<span class="line">((?:(?!<span class="line">)[\s\S])*?(?:slug|views)<)/g, '<span class="line line-add">$1');
+  const points = s.points.map(([a, b]) => [a, fill(b, { root })]);
   return `<section class="story" id="migrations" aria-labelledby="migrations-title">
   <div class="wrap story-in">
     <div class="story-copy">
-      ${secHead('migrations', 'Migrations', 'Migrations you can read', 'Change the schema, run one command. kastor diffs it against the live database, explains the plan in plain English and writes a SQL file you review and commit.', 'migrations')}
-      ${checks([
-        ['shield', 'Careful by default.', 'Warns before anything that can fail or lose data, and asks before it treats a rename as a drop.'],
-        ['raw-sql', 'Plain SQL files.', 'One folder per migration, a header that says what changed, nothing hidden.'],
-        ['branch', 'Built for CI.', '<code>migrate deploy</code> applies pending files, <code>migrate status</code> catches drift.'],
-        ['logs', 'Existing database?', '<code>db pull</code> writes the schema from it, <code>migrate baseline</code> adopts it.'],
-        ['deploy', 'Coming from Prisma?', '<code>kastor import prisma</code> converts schema.prisma and keeps the history. See the <a href="migrate-to-kastor.html">migration guides</a>.'],
-      ])}
+      ${secHead('migrations', s.eyebrow, s.title, s.lead, 'migrations', { no: 4 })}
+      ${checks(points, ['shield', 'raw-sql', 'branch', 'logs', 'deploy'])}
     </div>
     <div class="story-vis vis-mig">
       ${win('src/db/schema.ts', diff, { cls: 'win-diff' })}
-      <div class="win win-term"><div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">${fileBadge('bash')}<span>Terminal</span></span></div><div class="win-body"><pre class="term" tabindex="0"><code>${MIGRATE_OUT}</code></pre></div></div>
-      ${win('migration.sql', hl(frame, MIGRATE_SQL, 'sql'), { lang: 'sql', cls: 'win-file' })}
+      <div class="win win-term"><div class="win-bar">${ENDS}<span class="win-title">${fileBadge('bash')}<span>Terminal</span></span></div><div class="win-body"><pre class="term" tabindex="0"><code>${MIGRATE_OUT}</code></pre></div></div>
     </div>
   </div>
+  <div class="wrap">${growthRings(frame, t)}</div>
 </section>`;
 }
 
-function studio() {
-  const shot = (view, alt) => `<img src="assets/studio-${view}-light.png" class="brand-light" width="1200" height="680" alt="${alt}" loading="lazy"><img src="assets/studio-${view}-dark.png" class="brand-dark" width="1200" height="680" alt="${alt}" loading="lazy">`;
+function studio(t, root) {
+  const s = t.studio;
+  const shot = (view, alt) => `<img src="${root}assets/studio-${view}-light.png" class="brand-light" width="1200" height="680" alt="${alt}" loading="lazy" decoding="async"><img src="${root}assets/studio-${view}-dark.png" class="brand-dark" width="1200" height="680" alt="${alt}" loading="lazy" decoding="async">`;
+  const icons = ['shield', 'search', 'relations'];
   return `<section id="studio" class="story story-studio" aria-labelledby="studio-title">
   <div class="wrap">
-    ${secHead('studio', 'Studio', 'See your data. Edit it. Understand the shape.', 'Run <code>npx kastor studio</code> and a local web UI opens on your machine: browse every table, filter and search, edit rows, follow foreign keys and read the diagram of the whole database.', 'studio', true)}
+    ${secHead('studio', s.eyebrow, s.title, s.lead, 'studio', { center: true, no: 5 })}
     <figure class="studio-shot" v-data="{ view: 'data' }">
-      <div class="seg" role="tablist" aria-label="Studio views">
-        <button type="button" role="tab" class="seg-tab" :aria-selected="view === 'data' ? 'true' : 'false'" aria-selected="true" @click="view = 'data'">${icon('schema', 'bic')}Data</button>
-        <button type="button" role="tab" class="seg-tab" :aria-selected="view === 'diagram' ? 'true' : 'false'" aria-selected="false" @click="view = 'diagram'">${icon('relations', 'bic')}Diagram</button>
+      <div class="seg" role="tablist" aria-label="${s.views}">
+        <button type="button" role="tab" class="seg-tab" :aria-selected="view === 'data' ? 'true' : 'false'" aria-selected="true" @click="view = 'data'">${icon('schema', 'bic')}${s.data}</button>
+        <button type="button" role="tab" class="seg-tab" :aria-selected="view === 'diagram' ? 'true' : 'false'" aria-selected="false" @click="view = 'diagram'">${icon('relations', 'bic')}${s.diagram}</button>
       </div>
-      <div class="browser"><div class="browser-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="browser-url">${ui('info', 'ic')}127.0.0.1:5555</span></div>
-        <div class="browser-body"><div v-show="view === 'data'">${shot('data', 'The kastor studio browsing the posts table: filters, rows, foreign keys and actions')}</div><div v-show="view === 'diagram'" style="display:none">${shot('diagram', 'The kastor studio diagram of users, posts, tags and post_tags with their foreign keys')}</div></div>
+      <div class="browser"><div class="browser-bar">${ENDS}<span class="browser-url">${ui('info', 'ic')}127.0.0.1:5555</span></div>
+        <div class="browser-body"><div v-show="view === 'data'">${shot('data', s.altData)}</div><div v-show="view === 'diagram'" style="display:none">${shot('diagram', s.altDiagram)}</div></div>
       </div>
-      <figcaption>Real screenshots of <code>npx kastor studio</code> on the playground schema with SQLite.</figcaption>
+      <figcaption>${s.caption}</figcaption>
     </figure>
-    <ul class="studio-points">
-      <li>${icon('shield', 'bic')}<span>Runs on 127.0.0.1 behind a private session token, with your own config.</span></li>
-      <li>${icon('search', 'bic')}<span>Filters, text search, paging and a read only mode for data you must not touch.</span></li>
-      <li>${icon('relations', 'bic')}<span>A diagram drawn from the live schema, downloadable as SVG.</span></li>
-    </ul>
+    <ul class="studio-points">${s.points.map((p, i) => `<li><span class="fl-tile">${icon(icons[i], 'bic')}</span><span>${p}</span></li>`).join('')}</ul>
   </div>
 </section>`;
 }
 
 const RT_LINKS = { node: 'express-orm.html', bun: 'bun-orm.html', deno: 'deno-orm.html', workers: 'cloudflare-workers-orm.html', vercel: 'nextjs-app-router-orm.html', netlify: 'frameworks.html' };
 
-function runtimes() {
-  const rts = RUNTIMES.map((r) => `<a href="${RT_LINKS[r.id]}" class="rt-card">${rtIcon(r.id)}<span class="rt-name">${esc(r.name)}</span><span class="rt-note">${esc(r.note)}</span></a>`).join('');
-  const fws = FRAMEWORKS.map((f) => `<a href="frameworks.html#${f.id}" class="fw-card"><span class="fw-name">${esc(f.name)}</span><span class="fw-tag">${esc(f.tag)}</span>${ui('arrow', 'ic fw-go')}</a>`).join('');
-  return `<section id="runtimes" class="story story-rt" aria-labelledby="runtimes-title">
+function runtimes(t, root) {
+  const s = t.runtimes;
+  const rts = RUNTIMES.map((r) => `<a href="${root}${RT_LINKS[r.id]}" class="rt-card"><span class="rt-tile">${rtIcon(r.id)}</span><span class="rt-name">${esc(r.name)}</span><span class="rt-note">${esc(s.notes[r.id] || r.note)}</span></a>`).join('');
+  const fws = FRAMEWORKS.map((f) => `<a href="${root}frameworks.html#${f.id}" class="fw-card"><span class="fw-name">${esc(f.name)}</span><span class="fw-tag">${esc(t.fwTags[f.id] || f.tag)}</span>${ui('arrow', 'ic fw-go')}</a>`).join('');
+  return `<section id="runtimes" class="sec story-rt" aria-labelledby="runtimes-title">
   <div class="wrap">
-    ${secHead('edge', 'Runtimes', 'Runs everywhere your code runs', 'The core has no Node only imports and ships no drivers, so kastor goes wherever your driver goes: servers, serverless functions and the edge.', 'runtimes', true)}
+    ${secHead('edge', s.eyebrow, s.title, s.lead, 'runtimes', { center: true, no: 9 })}
     <div class="rt-grid">${rts}</div>
     <div id="frameworks" class="fw-block">
-      <h3 class="fw-title">Complete setups for ${FRAMEWORKS.length} frameworks</h3>
+      <h3 class="fw-title">${fill(s.fwTitle, { n: FRAMEWORKS.length })}</h3>
       <div class="fw-grid">${fws}</div>
-      <p class="g-all"><a href="frameworks.html" class="btn btn-line">All framework setups${ui('arrow')}</a><a href="guides.html#frameworks" class="btn btn-ghost-k">Framework guides${ui('arrow')}</a></p>
+      <p class="g-all"><a href="${root}frameworks.html" class="btn btn-line">${s.allSetups}${ui('arrow')}</a><a href="${root}guides.html#frameworks" class="btn btn-ghost-k">${s.fwGuides}${ui('arrow')}</a></p>
     </div>
   </div>
 </section>`;
@@ -406,50 +436,55 @@ function runtimes() {
 // ---------- Playground ----------
 
 export function fileBadge(lang) {
-  const map = { ts: ['#3178c6', 'TS'], tsx: ['#3178c6', 'TSX'], js: ['#b59a00', 'JS'], sql: ['#c2621f', 'SQL'], json: ['#7d6608', '{}'], bash: ['#3a7d44', '$_'], toml: ['#9c4221', 'TML'], yaml: ['#b4232a', 'YML'], text: ['#6b7280', '>_'], prisma: ['#2d3748', 'PR'], php: ['#6e6ea8', 'PHP'], python: ['#3572a5', 'PY'], ruby: ['#b3302a', 'RB'], svelte: ['#d9480f', 'SV'], vue: ['#2f8f63', 'VUE'], astro: ['#9b46cf', 'AS'], dockerfile: ['#1f7fc4', 'DK'] };
+  const map = { ts: ['#2f5d9e', 'TS'], tsx: ['#2f5d9e', 'TSX'], js: ['#8a6d00', 'JS'], sql: ['#a8360f', 'SQL'], json: ['#6b5a14', '{}'], bash: ['#3d6b2a', '$_'], toml: ['#8a3a1c', 'TML'], yaml: ['#9b2a2a', 'YML'], text: ['#5a4330', '>_'], prisma: ['#2d3748', 'PR'], php: ['#5e5e96', 'PHP'], python: ['#2f6391', 'PY'], ruby: ['#9b2a25', 'RB'], svelte: ['#b8420e', 'SV'], vue: ['#2a7a55', 'VUE'], astro: ['#7f3aab', 'AS'], dockerfile: ['#1d6ea8', 'DK'] };
   const [color, label] = map[lang] || map.text;
   const size = label.length > 2 ? 5.2 : 6.4;
-  return `<svg class="file-ic" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect width="16" height="16" rx="4" fill="${color}"/><text x="8" y="11" text-anchor="middle" font-family="Geist, Segoe UI, Arial, sans-serif" font-size="${size}" font-weight="700" fill="#fff">${esc(label)}</text></svg>`;
+  return `<svg class="file-ic" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect width="16" height="16" rx="3" fill="${color}"/><text x="8" y="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="${size}" font-weight="700" fill="#fff">${esc(label)}</text></svg>`;
 }
 
-function playground() {
+function playground(t) {
+  const s = t.playground;
+  const steps = t.tutorial.length === TUTORIAL.length ? t.tutorial : TUTORIAL;
   const presets = PRESETS.map((p, i) => `<button type="button" class="chip-btn" data-preset="${i}" aria-pressed="${i === 0}">${esc(p.label)}</button>`).join('');
   const dbTabs = DATABASES.map(
     (d, i) => `<button type="button" role="tab" class="db-tab" data-dialect="${d.id}" aria-selected="${i === 0}" id="pg-db-${d.id}">${dbIcon(d.id)}<span>${esc(d.name.replace(' / Turso', ''))}</span></button>`,
   ).join('');
-  const steps = TUTORIAL.map((st, i) => `<li><button type="button" class="tut-pill" data-step="${i}"${i === 0 ? ' aria-current="step"' : ''}><span class="tut-no" aria-hidden="true"><span>${i + 1}</span>${ui('check', 'ic tut-ok')}</span><span class="tut-name">${esc(st.title)}</span></button></li>`).join('');
+  const pills = steps.map((st, i) => `<li><button type="button" class="tut-pill" data-step="${i}"${i === 0 ? ' aria-current="step"' : ''}><span class="tut-no" aria-hidden="true"><span>${i + 1}</span>${ui('check', 'ic tut-ok')}</span><span class="tut-name">${esc(st.title)}</span></button></li>`).join('');
+  const runtime = { ...s, tutorial: t.tutorial };
+  for (const k of ['eyebrow', 'title', 'lead', 'modeLabel', 'stepsLabel', 'files', 'output', 'dbs', 'examplesLabel', 'noscript', 'finish', 'finishCta', 'tutorial_', 'examples', 'back', 'show', 'next', 'outType', 'outSql', 'outMigration', 'outRows', 'sideBySide', 'typeHere', 'loading', 'foot']) if (k !== 'tutorial') delete runtime[k];
   return `<section id="playground" class="sec sec-playground" aria-labelledby="playground-title">
-  <div class="pg-glow" aria-hidden="true"></div>
+  ${kerf()}
   <div class="wrap">
-    ${secHead('cli', 'Live playground', 'Learn kastor in five small steps', 'The real kastor compiler runs in your browser. Each step asks for one small edit and checks it as you type: the result type comes from the TypeScript compiler, and the SQL follows the database you pick.', 'playground', true)}
+    ${secHead('cli', s.eyebrow, s.title, s.lead, 'playground', { center: true, no: 1 })}
+    <script type="application/json" id="pg-i18n">${JSON.stringify(runtime).replace(/</g, '\\u003c')}</script>
     <div class="pg" data-playground>
-      <div class="pg-modes" role="tablist" aria-label="Playground mode"><button type="button" role="tab" class="pg-mode" data-mode="tutorial" aria-selected="true">${ui('book')}Tutorial</button><button type="button" role="tab" class="pg-mode" data-mode="examples" aria-selected="false">${ui('spark')}Examples</button></div>
+      <div class="pg-modes" role="tablist" aria-label="${s.modeLabel}"><button type="button" role="tab" class="pg-mode" data-mode="tutorial" aria-selected="true">${ui('book')}${s.tutorial}</button><button type="button" role="tab" class="pg-mode" data-mode="examples" aria-selected="false">${ui('spark')}${s.examples}</button></div>
       <div class="tut" data-tutorial>
         <div class="tut-track" aria-hidden="true"><span class="tut-fill" data-progress></span></div>
-        <ol class="tut-steps" aria-label="Tutorial steps">${steps}</ol>
+        <ol class="tut-steps" aria-label="${s.stepsLabel}">${pills}</ol>
         <div class="tut-card">
           <div class="tut-copy">
-            <p class="tut-count" data-step-count>Step 1 of ${TUTORIAL.length}</p>
-            <h3 class="tut-title" data-step-title>${esc(TUTORIAL[0].title)}</h3>
-            <p class="tut-text" data-step-text>${TUTORIAL[0].text}</p>
-            <p class="tut-state" data-step-state role="status">Your turn: make the edit, or press Show me.</p>
+            <p class="tut-count" data-step-count>${fill(s.stepCount, { n: 1, total: steps.length })}</p>
+            <h3 class="tut-title" data-step-title>${esc(steps[0].title)}</h3>
+            <p class="tut-text" data-step-text>${steps[0].text}</p>
+            <p class="tut-state" data-step-state role="status">${s.yourTurn}</p>
           </div>
           <div class="tut-actions">
-            <button type="button" class="btn btn-sm btn-ghost-k" data-prev disabled>Back</button>
-            <button type="button" class="btn btn-sm btn-line" data-show>${ui('spark')}Show me</button>
-            <button type="button" class="btn btn-sm btn-line" data-next>Next${ui('arrow')}</button>
+            <button type="button" class="btn btn-sm btn-ghost-k" data-prev disabled>${s.back}</button>
+            <button type="button" class="btn btn-sm btn-line" data-show>${ui('spark')}${s.show}</button>
+            <button type="button" class="btn btn-sm btn-line" data-next>${s.next}${ui('arrow')}</button>
           </div>
-          <div class="tut-finish" data-finish hidden><p><strong>All five steps done.</strong> Install kastor and keep the schema you just wrote.</p><a href="#start" class="btn btn-sm btn-solid">Start a project${ui('arrow')}</a></div>
+          <div class="tut-finish" data-finish hidden><p>${s.finish}</p><a href="#start" class="btn btn-sm btn-solid">${s.finishCta}${ui('arrow')}</a></div>
         </div>
       </div>
-      <div class="pg-presets" role="group" aria-label="Examples" hidden>${presets}</div>
+      <div class="pg-presets" role="group" aria-label="${s.examplesLabel}" hidden>${presets}</div>
       <div class="pg-grid">
         <div class="pg-pane pg-edit">
-          <div class="pg-bar" role="tablist" aria-label="Files">
-            <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="pg-bar" role="tablist" aria-label="${s.files}">
+            ${ENDS}
             <button type="button" role="tab" class="pg-file" data-file="schema" aria-selected="true" id="pg-f-schema">${fileBadge('ts')}schema.ts</button>
             <button type="button" role="tab" class="pg-file" data-file="query" aria-selected="false" id="pg-f-query">${fileBadge('ts')}query.ts</button>
-            <span class="pg-status" data-status aria-live="polite">Loading the compiler</span>
+            <span class="pg-status" data-status aria-live="polite">${s.loading}</span>
           </div>
           <div class="pg-editors">
             <div class="ed" data-editor="schema"><pre class="ed-hl" aria-hidden="true"><code></code></pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="schema.ts" wrap="off"></textarea></div>
@@ -458,23 +493,23 @@ function playground() {
           <div class="pg-diag" data-diag hidden></div>
         </div>
         <div class="pg-pane pg-out">
-          <div class="pg-bar" role="tablist" aria-label="Output">
-            <button type="button" role="tab" class="pg-otab" data-out="type" aria-selected="true">Result type</button>
-            <button type="button" role="tab" class="pg-otab" data-out="sql" aria-selected="false">SQL</button>
-            <button type="button" role="tab" class="pg-otab" data-out="migration" aria-selected="false">Migration</button>
-            <button type="button" role="tab" class="pg-otab" data-out="rows" aria-selected="false">Rows</button>
+          <div class="pg-bar" role="tablist" aria-label="${s.output}">
+            <button type="button" role="tab" class="pg-otab" data-out="type" aria-selected="true">${s.outType}</button>
+            <button type="button" role="tab" class="pg-otab" data-out="sql" aria-selected="false">${s.outSql}</button>
+            <button type="button" role="tab" class="pg-otab" data-out="migration" aria-selected="false">${s.outMigration}</button>
+            <button type="button" role="tab" class="pg-otab" data-out="rows" aria-selected="false">${s.outRows}</button>
           </div>
-          <div class="pg-dbs" role="tablist" aria-label="Database" data-dbs hidden>${dbTabs}<label class="pg-all"><input type="checkbox" data-all> Side by side</label></div>
+          <div class="pg-dbs" role="tablist" aria-label="${s.dbs}" data-dbs hidden>${dbTabs}<span class="pg-all"><span id="pg-all-l">${s.sideBySide}</span><button type="button" role="switch" class="kx-switch" aria-checked="false" aria-labelledby="pg-all-l" data-all><span class="kx-knob"></span></button></span></div>
           <div class="pg-body">
-            <div data-panel="type"><pre class="out-code" tabindex="0"><code data-type>// The inferred type appears here</code></pre></div>
+            <div data-panel="type"><pre class="out-code" tabindex="0"><code data-type>${s.typeHere}</code></pre></div>
             <div data-panel="sql" hidden><div class="sql-list" data-sql></div></div>
             <div data-panel="migration" hidden><div class="sql-list" data-migration></div></div>
-            <div data-panel="rows" hidden><div data-rows><p class="pg-note">Runs your query against an in-memory SQLite database (sql.js) seeded with sample rows. Loads about 1 MB the first time.</p><button type="button" class="btn btn-sm btn-solid" data-run>${ui('play')}Run on SQLite</button></div></div>
+            <div data-panel="rows" hidden><div data-rows><p class="pg-note">${s.rowsNote}</p><button type="button" class="btn btn-sm btn-solid" data-run>${ui('play')}${s.run}</button></div></div>
           </div>
-          <p class="pg-foot" data-foot>kastor ${VERSION} compiled for the browser from the same source as the npm package.</p>
+          <p class="pg-foot" data-foot>${fill(s.foot, { version: VERSION })}</p>
         </div>
       </div>
-      <noscript><p class="pg-note">The playground needs JavaScript. Every guide below shows the same API with highlighted code.</p></noscript>
+      <noscript><p class="pg-note">${s.noscript}</p></noscript>
     </div>
   </div>
 </section>`;
@@ -482,8 +517,9 @@ function playground() {
 
 // ---------- Reference sections ----------
 
-function matrix(features) {
-  const yes = (label) => `<span class="ok" title="${label}">${ui('check')}<span class="sr-only">yes</span></span>`;
+function matrix(features, t) {
+  const s = t.matrix;
+  const yes = (label) => `<span class="ok" title="${label}">${ui('check')}<span class="sr-only">${s.yes}</span></span>`;
   const rows = DATABASES.map((d) => {
     const info = DB_INFO[d.id];
     const f = features[d.id] || {};
@@ -491,122 +527,136 @@ function matrix(features) {
   <th scope="row"><span class="db-name">${dbIcon(d.id)}<span>${esc(d.name)}</span></span></th>
   <td><code>${esc(d.entry)}</code></td>
   <td><code>${esc(info.driver)}</code></td>
-  <td>${f.jsonAggregation === false && d.id !== 'mongodb' ? '<span class="k-tag">IN list per level</span>' : esc(info.includes)}</td>
+  <td>${f.jsonAggregation === false && d.id !== 'mongodb' ? `<span class="k-tag">${s.inList}</span>` : esc(info.includes)}</td>
   <td>${esc(info.returning)}</td>
   <td>${esc(info.upsert)}</td>
   <td>${esc(info.pagination)}</td>
-  <td>${d.id === 'd1' ? 'Batch' : yes('Transactions')}</td>
-  <td>${yes('Migrations')}</td>
+  <td>${d.id === 'd1' ? s.batch : yes(s.cols[7])}</td>
+  <td>${yes(s.cols[8])}</td>
 </tr>`;
   }).join('\n');
-  return `<section id="databases" class="sec" aria-labelledby="databases-title" v-data="{}">
+  return `<section id="databases" class="sec sec-plate" aria-labelledby="databases-title" v-data="{}">
   <div class="wrap">
-    ${secHead('database', 'Database support', 'One schema, ten databases', 'Every adapter takes the driver you already use. The same queries compile to each dialect: JSON aggregation for includes, the native way to return written rows, the native upsert.', 'databases')}
-    <div class="matrix-wrap" tabindex="0" role="region" aria-label="Database support matrix">
+    ${secHead('database', s.eyebrow, s.title, s.lead, 'databases', { no: 7 })}
+    <div class="matrix-wrap" tabindex="0" role="region" aria-label="${s.label}">
       <table class="matrix">
-        <thead><tr><th scope="col">Database</th><th scope="col">Import</th><th scope="col">Driver</th><th scope="col">Includes</th><th scope="col">Written rows</th><th scope="col">Upsert</th><th scope="col">Paging</th><th scope="col">Transactions</th><th scope="col">Migrations</th></tr></thead>
+        <thead><tr>${s.cols.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead>
         <tbody>
 ${rows}
         </tbody>
       </table>
     </div>
-    <p class="matrix-note">${ui('info')}<span>The adapters share one conformance suite, run against real databases in CI. Serverless Postgres (Neon, Supabase, Vercel Postgres) runs through pg compatible pools and PlanetScale through mysql2.</span></p>
+    <p class="matrix-note">${ui('info')}<span>${s.note}</span></p>
   </div>
 </section>`;
 }
 
-function tour(frame) {
+function tour(frame, t) {
+  const s = t.tour;
   const n = FEATURES.length;
+  const tf = (f) => t.features[f.id] || [f.title, f.text];
   const tabs = FEATURES.map(
-    (f, i) => `<button type="button" role="tab" class="tour-tab" id="tour-t-${f.id}" aria-controls="tour-p-${f.id}" :aria-selected="tab === ${i} ? 'true' : 'false'" aria-selected="${i === 0}" @click="tab = ${i}">${icon(f.icon)}<span>${esc(f.title)}</span></button>`,
+    (f, i) => `<button type="button" role="tab" class="tour-tab" id="tour-t-${f.id}" aria-controls="tour-p-${f.id}" :aria-selected="tab === ${i} ? 'true' : 'false'" aria-selected="${i === 0}" @click="tab = ${i}"><span class="tour-tile">${icon(f.icon)}</span><span>${esc(tf(f)[0])}</span></button>`,
   ).join('');
   const panels = FEATURES.map(
     (f, i) => `<div role="tabpanel" class="tour-panel" id="tour-p-${f.id}" aria-labelledby="tour-t-${f.id}" v-show="tab === ${i}"${i ? ' style="display:none"' : ''}>
-  <div class="tour-copy"><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p></div>
+  <div class="tour-copy"><h3>${esc(tf(f)[0])}</h3><p>${esc(tf(f)[1])}</p></div>
   ${frame(f.code, { lang: f.lang || 'ts', title: f.file, kind: f.kind || 'editor' })}
 </div>`,
   ).join('\n');
   return `<section id="tour" class="sec sec-tour" aria-labelledby="tour-title">
   <div class="wrap">
-    ${secHead('package', 'Everything else', 'Everything a data layer needs', `${n} more details. Each one is real code that runs on every supported database.`, 'tour')}
+    ${secHead('package', s.eyebrow, s.title, fill(s.lead, { n }), 'tour', { no: 8 })}
     <div class="tour" v-data="{ tab: 0 }">
-      <div class="tour-tabs" role="tablist" aria-label="Features" aria-orientation="vertical" @keydown.down.prevent="tab = (tab + 1) % ${n}" @keydown.up.prevent="tab = (tab + ${n - 1}) % ${n}">${tabs}</div>
+      <div class="tour-tabs" role="tablist" aria-label="${s.label}" aria-orientation="vertical" @keydown.down.prevent="tab = (tab + 1) % ${n}" @keydown.up.prevent="tab = (tab + ${n - 1}) % ${n}">${tabs}</div>
       <div class="tour-panels">${panels}</div>
     </div>
   </div>
 </section>`;
 }
 
-function starts(frame) {
+function starts(frame, t) {
+  const s = t.start;
   const tabs = DATABASES.map(
     (d, i) => `<button type="button" role="tab" class="start-tab" id="st-t-${d.id}" aria-controls="st-p-${d.id}" :aria-selected="S.db === '${d.id}' ? 'true' : 'false'" aria-selected="${i === 0}" @click="setDb('${d.id}')">${dbIcon(d.id)}<span>${esc(d.name)}</span></button>`,
   ).join('');
   const panels = DATABASES.map((d, i) => {
     const info = DB_INFO[d.id];
+    const note = t.dbNotes[d.id] || info.note;
     const migrate = d.id === 'mongodb' ? 'npx kastor db push' : 'npx kastor migrate dev --name init';
     return `<div role="tabpanel" class="start-panel" id="st-p-${d.id}" aria-labelledby="st-t-${d.id}" v-show="S.db === '${d.id}'"${i ? ' style="display:none"' : ''}>
   <ol class="k-steps">
-    <li><span class="step-no">1</span><div><h3>Install kastor and the driver</h3>${frame(info.install, { kind: 'terminal', lang: 'bash', title: 'Terminal', compact: true })}</div></li>
-    <li><span class="step-no">2</span><div><h3>Create the client</h3><p>${esc(info.note).replace(/`([^`]+)`/g, '<code>$1</code>')}</p>${frame(info.setup, { lang: 'ts', title: d.id === 'd1' ? 'src/worker.ts' : 'src/db/index.ts', compact: true })}</div></li>
-    <li><span class="step-no">3</span><div><h3>Create the tables and query</h3>${frame(migrate, { kind: 'terminal', lang: 'bash', title: 'Terminal', compact: true })}${frame(`const users = await db.users.findMany({ include: { posts: true } })`, { lang: 'ts', title: 'src/app.ts', compact: true })}</div></li>
+    <li><span class="step-no">1</span><div><h3>${s.step1}</h3>${frame(info.install, { kind: 'terminal', lang: 'bash', title: 'Terminal', compact: true })}</div></li>
+    <li><span class="step-no">2</span><div><h3>${s.step2}</h3><p>${esc(note).replace(/`([^`]+)`/g, '<code>$1</code>')}</p>${frame(info.setup, { lang: 'ts', title: d.id === 'd1' ? 'src/worker.ts' : 'src/db/index.ts', compact: true })}</div></li>
+    <li><span class="step-no">3</span><div><h3>${s.step3}</h3>${frame(migrate, { kind: 'terminal', lang: 'bash', title: 'Terminal', compact: true })}${frame(`const users = await db.users.findMany({ include: { posts: true } })`, { lang: 'ts', title: 'src/app.ts', compact: true })}</div></li>
   </ol>
 </div>`;
   }).join('\n');
   return `<section id="start" class="sec" aria-labelledby="start-title">
   <div class="wrap">
-    ${secHead('cli', 'Get started', 'Get started in 60 seconds', 'Three steps for the database you picked. The schema from the tutorial is all you need: put it in <code>src/db/schema.ts</code>.', 'start')}
+    ${secHead('cli', s.eyebrow, s.title, s.lead, 'start', { no: 6 })}
     <div class="start" v-data="{}">
-      <div class="start-tabs" role="tablist" aria-label="Database">${tabs}</div>
+      <div class="start-tabs" role="tablist" aria-label="${s.tabs}">${tabs}</div>
       <div class="start-panels">${panels}</div>
     </div>
   </div>
 </section>`;
 }
 
-function faq() {
-  const items = FAQ.map((f, i) => `<details class="collapse q"${i === 0 ? ' open' : ''}><summary class="collapse-title">${esc(f.q)}</summary><div class="collapse-content"><p>${f.a}</p></div></details>`).join('');
-  return `<section id="faq" class="sec" aria-labelledby="faq-title">
+function faq(t, lang) {
+  const s = t.faq;
+  const items = faqItems(lang).map((f, i) => `<details class="collapse q"${i === 0 ? ' open' : ''}><summary class="collapse-title"><span class="q-no">Q${i + 1}</span>${esc(f.q)}</summary><div class="collapse-content"><p>${f.a}</p></div></details>`).join('');
+  return `<section id="faq" class="sec sec-plate" aria-labelledby="faq-title">
   <div class="wrap faq-in">
-    <div>${secHead('errors', 'FAQ', 'Questions people ask', `Still curious? Open an issue on <a href="${GITHUB}/issues">GitHub</a> and Kas will take a look.`, 'faq')}</div>
+    <div>${secHead('errors', s.eyebrow, s.title, s.lead, 'faq', { no: 10 })}</div>
     <div class="accordion collapse-plus">${items}</div>
   </div>
 </section>`;
 }
 
-function closing() {
+function migrateTeaser(guides, t, root) {
+  const list = guides.filter((g) => g.meta.lang === 'en' && g.meta.section === 'migrate');
+  if (!list.length) return '';
+  return `<p class="kx-migrate-line"><a href="${root}migrate-to-kastor.html" class="chip-link">${t.chrome.nav.migrate}${ui('arrow')}</a>${list.map((g) => `<a href="${root}${g.meta.slug}.html" class="chip-link">${esc(g.meta.hubTag || g.meta.crumb)}</a>`).join('')}</p>`;
+}
+
+function closing(t, guides, root) {
+  const s = t.closing;
   return `<section class="closing" aria-labelledby="closing-title">
   <div class="wrap">
     <div class="closing-in">
-      <div class="closing-glow" aria-hidden="true"></div>
-      <div class="closing-mark" aria-hidden="true">${litMark({ vars: true, id: 'close-k', cls: 'lit-mark lit-mark-sm' })}</div>
-      <h2 id="closing-title">Lay the first log.</h2>
-      <p>One install, one schema file, and your database is typed end to end.</p>
+      <div class="closing-mark" aria-hidden="true">${logStack()}</div>
+      <h2 id="closing-title">${s.title}</h2>
+      <p>${s.text}</p>
       <div class="closing-cta">
-        <a href="#start" class="btn btn-lg btn-solid">Get started${ui('arrow')}</a>
-        ${copyBox('closing-cmd', 'npm i kastor-orm', 'Install', ' install-pill')}
+        <a href="#start" class="btn btn-lg btn-solid">${s.cta}${ui('arrow')}</a>
+        ${copyBox('closing-cmd', 'npm i kastor-orm', t.hero.install, t, ' install-pill')}
       </div>
+      ${migrateTeaser(guides, t, root)}
     </div>
   </div>
 </section>`;
 }
 
 export function homeBody(ctx) {
-  const { frame, features = {} } = ctx;
+  const { frame, features = {}, guides = [], lang = 'en' } = ctx;
+  const t = strings(lang);
+  const root = lang === 'en' ? '' : '../';
   return [
-    hero(),
-    logoStrip(),
-    playground(),
+    hero(t, root),
+    logoStrip(t),
+    playground(t),
     `<div id="features" class="stories">`,
-    storyTypes(frame),
-    storyIncludes(frame),
-    storyMigrations(frame),
-    studio(),
+    storyTypes(frame, t),
+    storyIncludes(frame, t),
+    storyMigrations(frame, t, root),
+    studio(t, root),
     `</div>`,
-    starts(frame),
-    matrix(features),
-    tour(frame),
-    runtimes(),
-    faq(),
-    closing(),
+    starts(frame, t),
+    matrix(features, t),
+    tour(frame, t),
+    runtimes(t, root),
+    faq(t, lang),
+    closing(t, guides, root),
   ].join('\n');
 }

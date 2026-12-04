@@ -7,8 +7,8 @@ import { AUTHOR_GH, AUTHOR_IN, SITE, UPDATED, dbSwitch, esc, icon, ui } from './
 
 const UPDATED_LABEL = { en: 'October 13, 2026', 'pt-BR': '13 de outubro de 2026' };
 const T = {
-  en: { home: 'kastor', guides: 'Guides', by: 'By', updated: 'Updated', toc: 'On this sheet', faq: 'Questions people ask', related: 'Related guides', cta: 'Try it in the playground', ctaText: 'Edit a schema and a query and see the inferred type and the SQL for every database, in your browser.', open: 'Open the playground', guide: 'GUIDE', hubHref: 'guides.html', other: 'Leia em portugu&ecirc;s' },
-  'pt-BR': { home: 'kastor', guides: 'Guias', by: 'Por', updated: 'Atualizado em', toc: 'Nesta folha', faq: 'Perguntas frequentes', related: 'Guias relacionados', cta: 'Teste no playground', ctaText: 'Edite um schema e uma consulta e veja o tipo inferido e o SQL de cada banco, direto no navegador.', open: 'Abrir o playground', guide: 'GUIA', hubHref: './', other: 'Read in English' },
+  en: { home: 'kastor', guides: 'Guides', by: 'By', updated: 'Updated', toc: 'On this page', faq: 'Questions people ask', related: 'Related guides', cta: 'Try it in the playground', ctaText: 'Edit a schema and a query and see the inferred type and the SQL for every database, in your browser.', open: 'Open the playground', guide: 'GUIDE', hubHref: 'guides.html', other: 'Leia em portugu&ecirc;s' },
+  'pt-BR': { home: 'kastor', guides: 'Guias', by: 'Por', updated: 'Atualizado em', toc: 'Nesta p&aacute;gina', faq: 'Perguntas frequentes', related: 'Guias relacionados', cta: 'Teste no playground', ctaText: 'Edite um schema e uma consulta e veja o tipo inferido e o SQL de cada banco, direto no navegador.', open: 'Abrir o playground', guide: 'GUIA', hubHref: './', other: 'Read in English' },
 };
 
 export function crumbs(items) {
@@ -37,7 +37,7 @@ export function guideBody(guide, all, index) {
   const up = pt ? '../' : '';
   const sections = [...guide.body.matchAll(/<section id="([^"]+)"><h2>([\s\S]*?)<\/h2>/g)].map((m) => [m[1], m[2]]);
   let body = guide.body.replace(/<section id="([^"]+)"><h2>([\s\S]*?)<\/h2>/g, (_, id, h) => `<section id="${id}" class="chapter"><h2><a href="#${id}" class="anchor" aria-hidden="true" tabindex="-1">#</a>${h}</h2>`);
-  body = body.replace(/<div class="callout"><p>([\s\S]*?)<\/p><\/div>/g, `<div class="note-box"><p class="note-title">${ui('info')}${pt ? 'Nota do engenheiro' : 'Site engineer note'}</p><p>$1</p></div>`);
+  body = body.replace(/<div class="callout"><p>([\s\S]*?)<\/p><\/div>/g, `<div class="note-box"><p class="note-title">${ui('info')}${pt ? 'Nota' : 'Note'}</p><p>$1</p></div>`);
   // Links to sections of the home page written as bare anchors (body, lead and FAQ).
   const homeLinks = (html) => html.replace(/href="#(playground|databases|features|studio|start|compare)"/g, `href="${pt ? '../' : './'}#$1"`);
   body = homeLinks(body);
@@ -170,7 +170,7 @@ export function hubBody(guides, lang) {
   <div class="wrap hub-in">
     <div>
       ${crumbs([['kastor', pt ? '../' : './'], [t.guides, '']])}
-      <p class="sheet-label"><span class="sheet-no">${pt ? 'ÍNDICE' : 'INDEX'}</span><span>${pt ? 'Folhas de campo' : 'Field notes'}</span></p>
+      <p class="sheet-label"><span class="sheet-no">${pt ? 'ÍNDICE' : 'INDEX'}</span><span>${pt ? 'Guias' : 'Guides'}</span></p>
       <h1>${pt ? 'Guias do kastor em português' : 'kastor guides'}</h1>
       <p class="lead">${pt ? 'Consultas N+1, migrações e como trazer um projeto do Prisma ou do Laravel para o kastor.' : 'A few longer reads on problems every data layer meets: N+1 queries, migrations, seed data and running on more than one database.'}</p>
       ${otherLang}
@@ -239,7 +239,7 @@ export function migrateHubBody(guides, frame) {
   <div class="wrap hub-in">
     <div>
       ${crumbs([['kastor', './'], ['Migrate to kastor', '']])}
-      <p class="sheet-label"><span class="sheet-no">CHANGE ORDER</span><span>Migrate to kastor</span></p>
+      <p class="sheet-label"><span class="sheet-no">MIGRATE</span><span>Migrate to kastor</span></p>
       <h1>Migrate to kastor from Prisma and other ORMs</h1>
       <p class="lead">Your database and your data stay where they are. You swap the layer on top: a TypeScript schema instead of a model file, a typed client instead of the old one, and kastor migrations that start from what is already deployed.</p>
       ${ptLinks ? `<p class="hub-alt">${ui('globe')}<span>Em portugu&ecirc;s: ${ptLinks}</span></p>` : ''}
@@ -313,7 +313,7 @@ export function frameworksBody(frame) {
   return `<div class="wrap">
   ${crumbs([['kastor', './'], ['Frameworks', '']])}
   <header class="page-head">
-    <p class="sheet-label"><span class="sheet-no">SHEET 07</span><span>Framework guides</span></p>
+    <p class="sheet-label"><span class="sheet-no">SETUPS</span><span>Framework guides</span></p>
     <h1>kastor in your framework</h1>
     <p class="lead">${FRAMEWORKS.length} short, complete setups. Each one creates a single client and shows one read and one write the way that framework likes them. The schema is the one from the playground in <code>src/db/schema.ts</code>.</p>
   </header>
@@ -358,8 +358,8 @@ export function notFoundBody() {
   return `<section class="nf">
   <div class="wrap nf-in">
     <div>
-      <p class="sheet-label"><span class="sheet-no">ERROR 404</span><span>Sheet not found</span></p>
-      <h1>This drawing is not in the set</h1>
+      <p class="sheet-label"><span class="sheet-no">ERROR 404</span><span>Page not found</span></p>
+      <h1>This log is not in the pile</h1>
       <p class="lead">The page you asked for was never built, or the river carried it off. Kas checked the archive twice.</p>
       <p class="nf-code"><code>KastorError: NOT_FOUND</code><br><span>hint: start from the home page or search the site</span></p>
       <p class="hero-cta"><a href="/kastor/" class="btn btn-primary">Back to the home page</a><a href="/kastor/guides.html" class="btn btn-outline">Browse the guides</a><button type="button" class="btn btn-ghost" data-search-open>${ui('search')}Search</button></p>

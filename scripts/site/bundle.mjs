@@ -74,6 +74,7 @@ export async function bundlePlayground(root) {
       outfile: join(root, 'docs', 'assets', 'pg-kastor.js'),
       logLevel: 'silent',
       plugins: [browserShims(root)],
+      define: { __KASTOR_VERSION__: JSON.stringify(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version) },
     });
   } catch (e) {
     return { error: String(e.message || e).split('\n').slice(0, 6).join(' ') };

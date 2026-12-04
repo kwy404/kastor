@@ -9,7 +9,19 @@
 //   sql.js        SQLite compiled to WebAssembly, loaded on demand, to run the
 //                 query against seeded sample rows
 import * as K from './pg-kastor.js';
-import { PRESETS, SCHEMA, TUTORIAL } from './pg-presets.js';
+import { PRESETS, SCHEMA, TUTORIAL as TUTORIAL_EN } from './pg-presets.js';
+
+// Strings of the page language, written into the page by the site build
+// (a JSON script with id pg-i18n). English is the fallback.
+const L = (() => {
+  try {
+    return JSON.parse(document.getElementById('pg-i18n')?.textContent || '{}');
+  } catch {
+    return {};
+  }
+})();
+const say = (key, fallback, vars = {}) => String(L[key] || fallback).replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`));
+const TUTORIAL = TUTORIAL_EN.map((step, i) => ({ ...step, ...(L.tutorial && L.tutorial[i] ? L.tutorial[i] : {}) }));
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -368,7 +380,7 @@ function loadSqlJs() {
       s.src = `${SQLJS}sql-wasm.js`;
       s.crossOrigin = 'anonymous';
       s.onload = () => window.initSqlJs({ locateFile: (f) => SQLJS + f }).then(resolve, reject);
-      s.onerror = () => reject(new Error('Could not load sql.js from jsDelivr.'));
+      s.onerror = () => reject(new Error(say('sqljsFail', 'Could not load sql.js from jsDelivr.')));
       document.head.appendChild(s);
     }).catch((e) => {
       sqlJsPromise = null;
@@ -425,8 +437,8 @@ function makeTutorial(root, hooks) {
     });
     title.textContent = step.title;
     text.innerHTML = step.text;
-    count.textContent = `Step ${t.index + 1} of ${TUTORIAL.length}`;
-    status.textContent = ok ? (t.index === TUTORIAL.length - 1 ? 'Done. That is the whole loop.' : 'Done. On to the next step.') : 'Your turn: make the edit, or press Show me.';
+    count.textContent = say('stepCount', 'Step {n} of {total}', { n: t.index + 1, total: TUTORIAL.length });
+    status.textContent = ok ? (t.index === TUTORIAL.length - 1 ? say('doneAll', 'Done. That is the whole loop.') : say('doneStep', 'Done. On to the next step.')) : say('yourTurn', 'Your turn: make the edit, or press Show me.');
     box.classList.toggle('is-ok', ok);
     prev.disabled = t.index === 0;
     next.hidden = t.index === TUTORIAL.length - 1;
@@ -511,7 +523,7 @@ export function mount(root) {
     $$('.db-tab', root).forEach((x) => x.setAttribute('aria-selected', String(x.dataset.dialect === id)));
     if (state.all) {
       state.all = false;
-      allBox.checked = false;
+      allBox.setAttribute('aria-checked', 'false');
     }
     renderSql();
   };
@@ -523,8 +535,9 @@ export function mount(root) {
   );
   window.addEventListener('kastor:db', (e) => selectDb(e.detail));
   $$('.db-tab', root).forEach((x) => x.setAttribute('aria-selected', String(x.dataset.dialect === state.db)));
-  allBox.addEventListener('change', () => {
-    state.all = allBox.checked;
+  allBox.addEventListener('click', () => {
+    state.all = allBox.getAttribute('aria-checked') !== 'true';
+    allBox.setAttribute('aria-checked', String(state.all));
     renderSql();
   });
   // Presets
@@ -549,7 +562,7 @@ export function mount(root) {
       const m = e.data;
       if (m.kind === 'ready') {
         workerReady = true;
-        foot.textContent = `kastor ${K.VERSION || '0.2.0'} compiled from source, TypeScript ${m.version} checking the types, all in your browser.`;
+        foot.textContent = say('footLive', 'kastor {version} compiled from source, TypeScript {ts} checking the types, all in your browser.', { version: K.VERSION || '', ts: m.version });
         sendTypes();
         return;
       }
@@ -568,16 +581,16 @@ export function mount(root) {
         diag.innerHTML = m.diags.map((d) => `<p><b>${esc(d.file)}:${d.line}:${d.col}</b>${esc(d.text)}</p>`).join('');
         edSchema.setErrors(m.diags.filter((d) => d.editor === 'schema'));
         edQuery.setErrors(m.diags.filter((d) => d.editor === 'query'));
-        if (m.diags.length) setStatus(`${m.diags.length} type error${m.diags.length > 1 ? 's' : ''}`, 'err');
-        else setStatus(`checked in ${m.ms} ms`, 'ok');
+        if (m.diags.length) setStatus(m.diags.length > 1 ? say('typeErrorsN', '{n} type errors', { n: m.diags.length }) : say('typeErrors1', '1 type error'), 'err');
+        else setStatus(say('checked', 'checked in {ms} ms', { ms: m.ms }), 'ok');
       }
     };
     worker.onerror = () => {
-      typeOut.textContent = '// The type checker could not start in this browser.';
+      typeOut.textContent = say('noChecker', '// The type checker could not start in this browser.');
     };
     worker.postMessage({ kind: 'init' });
   } catch {
-    typeOut.textContent = '// The type checker needs Web Workers.';
+    typeOut.textContent = say('noWorkers', '// The type checker needs Web Workers.');
   }
 
   function sendTypes() {
@@ -613,7 +626,7 @@ export function mount(root) {
   async function runRows() {
     const myKey = key();
     state.rowsFor = myKey;
-    rowsOut.innerHTML = '<p class="pg-note">Loading SQLite (sql.js) and seeding sample rows</p>';
+    rowsOut.innerHTML = `<p class="pg-note">${say('rowsLoading', 'Loading SQLite (sql.js) and seeding sample rows')}</p>`;
     try {
       const SQL = await loadSqlJs();
       const sdb = new SQL.Database();
@@ -642,7 +655,7 @@ export function mount(root) {
       state.parsed = evalSchema(edSchema.value);
     } catch (e) {
       state.parsed = null;
-      setStatus('schema error', 'err');
+      setStatus(say('schemaError', 'schema error'), 'err');
       const html = errorBlock('Schema', e);
       sqlOut.innerHTML = html;
       migOut.innerHTML = html;
@@ -656,12 +669,12 @@ export function mount(root) {
       state.queryFn = null;
       state.queryError = e;
     }
-    if (!workerReady) setStatus('compiled, loading TypeScript');
+    if (!workerReady) setStatus(say('compiledLoading', 'compiled, loading TypeScript'));
     renderSql();
     sendTypes();
     tutorial.check();
     if (state.out === 'rows' && state.queryFn) runRows();
-    else rowsOut.innerHTML = '<p class="pg-note">Runs your query against an in-memory SQLite database (sql.js) seeded with sample rows. Loads about 1 MB the first time.</p><button type="button" class="btn btn-primary btn-sm" data-run>Run on SQLite</button>';
+    else rowsOut.innerHTML = `<p class="pg-note">${say('rowsNote', 'Runs your query against an in-memory SQLite database (sql.js) seeded with sample rows. Loads about 1 MB the first time.')}</p><button type="button" class="btn btn-primary btn-sm" data-run>${say('run', 'Run on SQLite')}</button>`;
     $('[data-run]', rowsOut)?.addEventListener('click', runRows);
   }
 

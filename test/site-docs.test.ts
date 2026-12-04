@@ -209,12 +209,12 @@ describe('docs site', () => {
     }
   });
 
-  it('uses Monsoon and Voodoo.js from pinned CDN versions and credits the author on every page', () => {
+  it('uses Monsoon and Voodoo.js from pinned CDN versions and credits them, glyphfox and the author on every page', () => {
     for (const p of pages) {
       expect(p.html, p.rel).toContain('https://cdn.jsdelivr.net/npm/monsooncss@0.2.0/dist/monsoon.min.css');
-      expect(p.html, p.rel).toContain('https://cdn.jsdelivr.net/npm/voodoojs@1.0.0/dist/voodoo.full.min.js');
+      expect(p.html, p.rel).toContain('https://cdn.jsdelivr.net/npm/voodoojs@1.1.1/dist/voodoo.full.min.js');
       expect(p.html, p.rel).toContain('rel="me noopener"');
-      expect(p.html, p.rel).toContain('Built with <a href="https://kwy404.github.io/monsoon/">Monsoon</a>');
+      for (const lib of ['<a href="https://kwy404.github.io/monsoon/">Monsoon</a>', '<a href="https://kwy404.github.io/Voodoo.js/">Voodoo.js</a>', '<a href="https://kwy404.github.io/glyphfox/">glyphfox</a>']) expect(p.html, p.rel).toContain(lib);
       for (const more of ['cookieowl', 'installkite', 'a11ymedic', 'fontsketch', 'breakhound']) expect(p.html, `${p.rel} ${more}`).toContain(`https://kwy404.github.io/${more}/`);
     }
   });

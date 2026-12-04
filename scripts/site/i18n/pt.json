@@ -1,0 +1,447 @@
+{
+  "lang": "pt",
+  "htmlLang": "pt-BR",
+  "ogLocale": "pt_BR",
+  "langName": "Português",
+  "meta": {
+    "title": "ORM TypeScript para quase todo banco de dados | kastor",
+    "description": "ORM TypeScript com tipos inferidos de um schema em TypeScript puro. Uma API só para bancos SQL e MongoDB.",
+    "ogAlt": "kastor: o ORM TypeScript para quase todo banco de dados"
+  },
+  "chrome": {
+    "skip": "Ir para o conteúdo",
+    "nav": {
+      "playground": "Playground",
+      "databases": "Bancos de dados",
+      "features": "Recursos",
+      "frameworks": "Frameworks",
+      "migrate": "Migrar",
+      "api": "API",
+      "guides": "Guias"
+    },
+    "navLabel": "Principal",
+    "menu": "Menu",
+    "home": "Página inicial do kastor",
+    "github": "kastor no GitHub",
+    "npm": "kastor no npm",
+    "theme": "Alternar entre claro e escuro",
+    "getStarted": "Começar",
+    "search": "Buscar na documentação",
+    "searchLabel": "Buscar no site",
+    "searchPlaceholder": "Buscar guias, API e bancos de dados",
+    "searchResults": "Resultados",
+    "searchSuggestions": "Sugestões",
+    "searchEmpty": "A Kas olhou embaixo de cada tronco. Ainda não há nada com esse termo.",
+    "searchEmptySub": "Tente o nome de um método, de um banco ou de um framework.",
+    "searchOpen": "abrir",
+    "searchMove": "mover",
+    "searchClose": "fechar",
+    "searchCloseButton": "Fechar a busca",
+    "dbLabel": "Banco de dados dos exemplos",
+    "langLabel": "Idioma",
+    "copy": "Copiar",
+    "copied": "Copiado"
+  },
+  "foot": {
+    "about": "O ORM TypeScript para quase todo banco de dados. Um schema, tipos inferidos e as mesmas consultas em dez bancos.",
+    "changelog": "Changelog",
+    "product": "Produto",
+    "migrate": "Migrar",
+    "frameworks": "Frameworks",
+    "guides": "Guias",
+    "more": "Mais do kwy404",
+    "links": {
+      "playground": "Playground",
+      "databases": "Suporte a bancos de dados",
+      "features": "Recursos",
+      "studio": "Studio",
+      "start": "Começar",
+      "api": "Referência da API",
+      "guides": "Todos os guias",
+      "pt": "Guias em portugu&ecirc;s",
+      "migrate": "Migrar para o kastor",
+      "frameworks": "Todos os frameworks"
+    },
+    "madeBy": "Feito por",
+    "builtWith": "Feito com <a href=\"https://kwy404.github.io/monsoon/\">Monsoon</a>, <a href=\"https://kwy404.github.io/Voodoo.js/\">Voodoo.js</a> e <a href=\"https://kwy404.github.io/glyphfox/\">glyphfox</a>. Licença MIT.",
+    "kasSay": "Kas aqui. Uma consulta por árvore de include, sempre. Agora, de volta à represa.",
+    "kasButton": "Diga oi para a Kas, a castora do kastor"
+  },
+  "hero": {
+    "stamp": "Novo na 0.2.1",
+    "stampText": "dez bancos de dados, um schema",
+    "title": "O ORM TypeScript para <em class=\"kx-cut\">todo banco de dados</em>.",
+    "lead": "Escreva seu schema em TypeScript puro e os tipos aparecem enquanto você digita. Sem etapa de geração. Uma única API de consultas para bancos SQL e MongoDB.",
+    "tutorial": "Fazer o tutorial",
+    "start": "Começar",
+    "install": "Instalar",
+    "cutList": "Lista de cortes",
+    "entries": [
+      [
+        "Experimente em cinco passos",
+        "Uma tabela, uma relação, um include e uma migração, aqui mesmo no navegador."
+      ],
+      [
+        "Comece um projeto",
+        "Instale, crie o cliente e rode a primeira consulta no seu banco."
+      ],
+      [
+        "Leia a referência",
+        "Cada método, filtro, código de erro e comando da CLI, com exemplos."
+      ]
+    ],
+    "entriesLabel": "Para onde ir agora",
+    "sceneLabel": "A castora Kas empilhando uma represa de troncos. A ponta de cada tronco traz o nome de uma tabela: users, posts, tags e post_tags.",
+    "logHint": "Cada tabela é um tronco, cada relação uma junta. Abra a ponta de um tronco para ler suas colunas.",
+    "columns": "colunas",
+    "relation": "ligada a",
+    "stampFor": "Marcado para"
+  },
+  "strip": {
+    "title": "Escolha seu banco de dados. Todos os exemplos desta página o seguem."
+  },
+  "playground": {
+    "eyebrow": "Playground ao vivo",
+    "title": "Aprenda o kastor em cinco passos curtos",
+    "lead": "O compilador real do kastor roda no seu navegador. Cada passo pede uma pequena edição e a confere enquanto você digita: o tipo do resultado vem do compilador do TypeScript, e o SQL acompanha o banco que você escolher.",
+    "modeLabel": "Modo do playground",
+    "tutorial": "Tutorial",
+    "examples": "Exemplos",
+    "stepsLabel": "Passos do tutorial",
+    "stepCount": "Passo {n} de {total}",
+    "back": "Voltar",
+    "show": "Mostre-me",
+    "next": "Próximo",
+    "yourTurn": "Sua vez: faça a edição ou clique em Mostre-me.",
+    "doneStep": "Pronto. Vamos ao próximo passo.",
+    "doneAll": "Pronto. Esse é o ciclo completo.",
+    "finish": "<strong>Os cinco passos estão concluídos.</strong> Instale o kastor e fique com o schema que você acabou de escrever.",
+    "finishCta": "Começar um projeto",
+    "examplesLabel": "Exemplos",
+    "files": "Arquivos",
+    "loading": "Carregando o compilador",
+    "output": "Saída",
+    "outType": "Tipo do resultado",
+    "outSql": "SQL",
+    "outMigration": "Migração",
+    "outRows": "Linhas",
+    "dbs": "Banco de dados",
+    "sideBySide": "Lado a lado",
+    "typeHere": "// O tipo inferido aparece aqui",
+    "rowsNote": "Executa sua consulta em um banco SQLite em memória (sql.js) com linhas de exemplo. Baixa cerca de 1 MB na primeira vez.",
+    "run": "Executar no SQLite",
+    "rowsLoading": "Carregando o SQLite (sql.js) e inserindo linhas de exemplo",
+    "foot": "kastor {version} compilado para o navegador a partir do mesmo código-fonte do pacote npm.",
+    "footLive": "kastor {version} compilado a partir do código-fonte, com o TypeScript {ts} verificando os tipos, tudo no seu navegador.",
+    "noscript": "O playground precisa de JavaScript. Cada guia abaixo mostra a mesma API com código destacado.",
+    "typeErrors1": "1 erro de tipo",
+    "typeErrorsN": "{n} erros de tipo",
+    "checked": "verificado em {ms} ms",
+    "schemaError": "erro no schema",
+    "compiledLoading": "compilado, carregando o TypeScript",
+    "noChecker": "// O verificador de tipos não conseguiu iniciar neste navegador.",
+    "noWorkers": "// O verificador de tipos precisa de Web Workers.",
+    "sqljsFail": "Não foi possível carregar o sql.js do jsDelivr."
+  },
+  "tutorial": [
+    {
+      "title": "Crie uma tabela",
+      "text": "Uma tabela é um valor TypeScript comum. Adicione uma coluna <code>name</code> a <code>users</code>, por exemplo <code>name: t.string().nullable(),</code>, e veja o comando CREATE TABLE acompanhar."
+    },
+    {
+      "title": "Adicione uma relação",
+      "text": "Todo post precisa de um autor. Adicione <code>authorId: t.int().references(() =&gt; users.id),</code> a <code>posts</code>. A migração ganha uma chave estrangeira."
+    },
+    {
+      "title": "Inclua linhas relacionadas",
+      "text": "O schema agora declara <code>relations</code>. Em query.ts, adicione <code>include: { posts: true }</code>. O tipo do resultado ganha <code>posts</code>, e o SQL continua sendo um único comando."
+    },
+    {
+      "title": "Mude o schema, leia a migração",
+      "text": "Adicione <code>views: t.int().default(0),</code> a <code>posts</code>. A aba Migração mostra o SQL que <code>npx kastor migrate dev</code> escreve para um banco novo; em um banco existente, ele escreve só a diferença."
+    },
+    {
+      "title": "Execute",
+      "text": "Abra a aba Linhas para rodar a consulta em um banco SQLite de verdade nesta página, com linhas de exemplo. Depois escolha outro banco: o SQL acompanha."
+    }
+  ],
+  "types": {
+    "eyebrow": "Schema e tipos",
+    "title": "Escreva um schema e tenha os tipos na hora",
+    "lead": "Tabelas e relações são valores TypeScript comuns. O compilador infere cada resultado a partir deles, então os tipos já estão lá na tecla seguinte.",
+    "points": [
+      [
+        "TypeScript puro.",
+        "Sem linguagem de schema, sem extensão, e seu editor entende cada linha."
+      ],
+      [
+        "Sem etapa de geração.",
+        "Nada para rodar de novo depois de uma mudança, nada para esquecer no CI."
+      ],
+      [
+        "Moldado pela consulta.",
+        "Os includes adicionam relações ao resultado, e <code>select</code> o restringe."
+      ],
+      [
+        "Renomeie com segurança.",
+        "Renomeie uma coluna e cada ponto de uso acende no editor."
+      ]
+    ],
+    "upToDate": "Tipos sempre atualizados",
+    "tipHead": "Inferido, não gerado",
+    "tipLabel": "Tipo inferido de user"
+  },
+  "includes": {
+    "eyebrow": "Relações",
+    "title": "Includes aninhados em uma só consulta",
+    "lead": "Peça autores e seus posts mais recentes e o kastor envia um único comando, montado para o banco que você usa. Nunca uma consulta por linha.",
+    "foot": "Um comando por chamada. Compilado no build pelo mesmo código que é publicado no npm.",
+    "points": [
+      [
+        "Agregação JSON",
+        "no PostgreSQL, MySQL, MariaDB, SQLite, SQL Server e Oracle."
+      ],
+      [
+        "Um único pipeline",
+        "com estágios <code>$lookup</code> no MongoDB."
+      ],
+      [
+        "Cada nível",
+        "aceita seus próprios where, orderBy, take e select."
+      ]
+    ],
+    "jointQuery": "a consulta",
+    "jointSql": "um comando"
+  },
+  "migrations": {
+    "eyebrow": "Migrações",
+    "title": "Migrações que você consegue ler",
+    "lead": "Mude o schema e rode um comando. O kastor compara com o banco em uso, explica o plano em linguagem simples e escreve um arquivo SQL para você revisar e commitar.",
+    "points": [
+      [
+        "Cuidadoso por padrão.",
+        "Avisa antes de qualquer coisa que possa falhar ou perder dados e pergunta antes de tratar uma renomeação como remoção."
+      ],
+      [
+        "Arquivos SQL simples.",
+        "Uma pasta por migração, um cabeçalho que diz o que mudou, nada escondido."
+      ],
+      [
+        "Feito para CI.",
+        "<code>migrate deploy</code> aplica os arquivos pendentes, <code>migrate status</code> detecta divergências."
+      ],
+      [
+        "Já tem um banco?",
+        "<code>db pull</code> escreve o schema a partir dele, <code>migrate baseline</code> o adota."
+      ],
+      [
+        "Vem do Prisma?",
+        "<code>kastor import prisma</code> converte o schema.prisma e mantém o histórico. Veja os <a href=\"{root}migrate-to-kastor.html\">guias de migração</a>."
+      ]
+    ],
+    "ringsTitle": "Leia o histórico anel por anel",
+    "ringsLead": "Cada migração é um anel de crescimento. Escolha uma para ler o arquivo SQL que ela deixou.",
+    "ringsLabel": "Migrações deste schema",
+    "rings": [
+      [
+        "init",
+        "Criar users e posts"
+      ],
+      [
+        "add_author",
+        "Ligar posts a users"
+      ],
+      [
+        "add_slug_and_views",
+        "Adicionar slug e views"
+      ]
+    ]
+  },
+  "studio": {
+    "eyebrow": "Studio",
+    "title": "Veja seus dados. Edite. Entenda a estrutura.",
+    "lead": "Rode <code>npx kastor studio</code> e uma interface web local abre na sua máquina: navegue por todas as tabelas, filtre e busque, edite linhas, siga chaves estrangeiras e leia o diagrama do banco inteiro.",
+    "views": "Visões do Studio",
+    "data": "Dados",
+    "diagram": "Diagrama",
+    "altData": "O kastor studio navegando pela tabela posts: filtros, linhas, chaves estrangeiras e ações",
+    "altDiagram": "O diagrama do kastor studio com users, posts, tags e post_tags e suas chaves estrangeiras",
+    "caption": "Capturas de tela reais do <code>npx kastor studio</code> no schema do playground com SQLite.",
+    "points": [
+      "Roda em 127.0.0.1 com um token de sessão privado, usando a sua própria configuração.",
+      "Filtros, busca de texto, paginação e um modo somente leitura para dados que você não pode tocar.",
+      "Um diagrama desenhado a partir do schema real, que pode ser baixado como SVG."
+    ]
+  },
+  "runtimes": {
+    "eyebrow": "Runtimes",
+    "title": "Roda em qualquer lugar onde seu código roda",
+    "lead": "O núcleo não tem imports exclusivos do Node e não inclui drivers, então o kastor vai aonde o seu driver for: servidores, funções serverless e a edge.",
+    "notes": {
+      "node": "18, 20, 22 e 24",
+      "bun": "bun:sqlite integrado",
+      "deno": "especificadores npm:",
+      "workers": "D1, Turso, Neon",
+      "vercel": "Funções Node e edge",
+      "netlify": "Functions e edge"
+    },
+    "fwTitle": "Configurações completas para {n} frameworks",
+    "allSetups": "Todas as configurações de frameworks",
+    "fwGuides": "Guias de frameworks"
+  },
+  "start": {
+    "eyebrow": "Começar",
+    "title": "Comece em 60 segundos",
+    "lead": "Três passos para o banco que você escolheu. O schema do tutorial é tudo de que você precisa: coloque-o em <code>src/db/schema.ts</code>.",
+    "step1": "Instale o kastor e o driver",
+    "step2": "Crie o cliente",
+    "step3": "Crie as tabelas e consulte",
+    "tabs": "Banco de dados"
+  },
+  "matrix": {
+    "eyebrow": "Suporte a bancos de dados",
+    "title": "Um schema, dez bancos de dados",
+    "lead": "Cada adaptador usa o driver que você já utiliza. As mesmas consultas são compiladas para cada dialeto: agregação JSON para includes, a forma nativa de devolver as linhas gravadas, o upsert nativo.",
+    "label": "Matriz de suporte a bancos de dados",
+    "cols": [
+      "Banco de dados",
+      "Import",
+      "Driver",
+      "Includes",
+      "Linhas gravadas",
+      "Upsert",
+      "Paginação",
+      "Transações",
+      "Migrações"
+    ],
+    "yes": "sim",
+    "inList": "Lista IN por nível",
+    "batch": "Batch",
+    "note": "Os adaptadores compartilham uma mesma suíte de conformidade, executada em bancos reais no CI. O Postgres serverless (Neon, Supabase, Vercel Postgres) roda por pools compatíveis com pg e o PlanetScale por mysql2."
+  },
+  "tour": {
+    "eyebrow": "Todo o resto",
+    "title": "Tudo o que uma camada de dados precisa",
+    "lead": "Mais {n} detalhes. Cada um é código real que roda em todos os bancos suportados.",
+    "label": "Recursos"
+  },
+  "features": {
+    "schema": [
+      "Schema em TypeScript puro",
+      "Tabelas, colunas, índices e relações são valores TypeScript comuns. Sem linguagem de schema para aprender, sem extensão para instalar, e seu editor já entende cada linha."
+    ],
+    "types": [
+      "Tipos inferidos enquanto você digita",
+      "Não existe etapa de geração. Mude uma coluna e cada consulta que a usa é verificada de novo na tecla seguinte, no editor e no CI, sem nada para regenerar."
+    ],
+    "queries": [
+      "Consultas simples e familiares",
+      "findMany, findUnique, create, update, upsert, count, aggregate e groupBy com where, select, orderBy, take, skip, cursor e distinct. Os filtros se leem como a frase que você diria em voz alta."
+    ],
+    "includes": [
+      "Includes aninhados em uma só consulta",
+      "As relações são carregadas com agregação JSON dentro de um único comando em todo banco SQL, e como estágios $lookup de um só pipeline no MongoDB. Nunca uma consulta por linha."
+    ],
+    "writes": [
+      "Escritas aninhadas",
+      "Crie uma linha com seus filhos, ou conecte-a a linhas existentes, em uma só chamada. O kastor divide o trabalho em escritas de uma tabela dentro de uma única transação."
+    ],
+    "transactions": [
+      "Transações, dos dois jeitos",
+      "Um callback interativo quando um passo depende do anterior, ou um array de consultas executadas juntas. Qualquer erro desfaz tudo."
+    ],
+    "raw-sql": [
+      "SQL puro tipado",
+      "Quando uma consulta fica mais fácil em SQL, escreva SQL. Os valores do template viram parâmetros, nunca concatenação de strings, e o tipo da linha fica por sua conta."
+    ],
+    "errors": [
+      "Erros que dizem como corrigir",
+      "Erros do driver viram um KastorError com código estável, mensagem em linguagem simples e uma dica, iguais em todos os bancos."
+    ],
+    "migrations": [
+      "Migrações automáticas",
+      "O kastor compara seu schema TypeScript com o banco em uso e escreve um arquivo SQL legível que você pode revisar e editar. Uma coluna renomeada vira uma pergunta, nunca uma remoção silenciosa."
+    ],
+    "pull": [
+      "Já tem um banco? Faça o pull",
+      "Aponte o kastor para um banco que você já tem e ele escreve o schema TypeScript para você, relações incluídas, e em minutos você já está consultando."
+    ],
+    "soft-delete": [
+      "Soft delete e páginas por cursor",
+      "Marque uma tabela com softDelete e as exclusões passam a gravar um timestamp, filtradas em todo lugar, inclusive nos includes. findPage devolve cursores opacos para um scroll infinito estável."
+    ]
+  },
+  "dbNotes": {
+    "postgres": "Também Neon, Supabase e Vercel Postgres por pools compatíveis com pg.",
+    "cockroach": "Serializable por padrão: o kastor expõe os erros de nova tentativa como SERIALIZATION_FAILURE.",
+    "mysql": "O PlanetScale funciona por mysql2.",
+    "mariadb": "Funciona com o driver mariadb, ou com mysql2 contra um servidor MariaDB.",
+    "sqlite": "Também node:sqlite e bun:sqlite com o mesmo adaptador.",
+    "libsql": "Turso na nuvem, URLs file: e réplicas embutidas localmente.",
+    "d1": "O D1 não tem transações interativas: a forma de array de $transaction roda como um único batch do D1, e a forma com callback é recusada por padrão.",
+    "mssql": "O Azure SQL funciona com o mesmo driver.",
+    "oracle": "node-oracledb em thin mode: sem Instant Client para instalar.",
+    "mongodb": "As chaves são ObjectIds expostos como strings por padrão; `mongodb(db, { ids: 'int' })` mantém números como no SQL. Transações exigem um replica set (um único nó já serve localmente)."
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Perguntas frequentes",
+    "lead": "Ainda tem dúvidas? Abra uma issue no <a href=\"https://github.com/kwy404/kastor/issues\">GitHub</a> e a Kas vai dar uma olhada.",
+    "items": [
+      [
+        "Quais bancos de dados o kastor suporta?",
+        "PostgreSQL, CockroachDB, MySQL, MariaDB, SQLite (better-sqlite3, node:sqlite, bun:sqlite), libSQL e Turso, Cloudflare D1, SQL Server, Oracle e MongoDB, com um único schema e uma única API de consultas."
+      ],
+      [
+        "O kastor precisa de uma etapa de geração ou de um engine binário?",
+        "Não. Os tipos são inferidos do schema pelo compilador do TypeScript enquanto você digita, e as consultas são compiladas para SQL em JavaScript puro. Não há nada para regenerar no CI e nada nativo para baixar."
+      ],
+      [
+        "Como o kastor evita consultas N+1?",
+        "Os includes aninhados são carregados em um comando por chamada raiz: agregação JSON em todo banco SQL e um único pipeline de agregação com estágios $lookup no MongoDB. Nunca uma consulta por linha. Veja <a href=\"{root}avoid-n-plus-1-queries.html\">o guia sobre N+1</a>."
+      ],
+      [
+        "Como migro do Prisma para o kastor?",
+        "Rode <code>npx kastor import prisma</code> para transformar o schema.prisma em um schema TypeScript e depois <code>npx kastor migrate baseline --from-prisma prisma/migrations</code> para que as migrações já aplicadas pelo Prisma continuem registradas. Seus dados não se movem. O <a href=\"{root}migrate-from-prisma.html\">guia de migração do Prisma</a> mapeia cada chamada do cliente, e o <a href=\"{root}migrate-to-kastor.html\">hub de migração</a> cobre Drizzle, TypeORM, Sequelize, Knex, Mongoose, Laravel, Django e Rails."
+      ],
+      [
+        "Posso usar o kastor com um banco de dados existente?",
+        "Sim. Rode <code>npx kastor db pull</code> para introspectar o banco em uso e gerar um arquivo de schema TypeScript, relações incluídas, e consulte na hora. As migrações podem assumir daí em diante, quando você quiser."
+      ],
+      [
+        "Quais drivers o kastor instala?",
+        "Nenhum. O kastor não inclui drivers de banco: você instala o que quiser (<code>pg</code>, <code>mysql2</code>, <code>better-sqlite3</code>, <code>mssql</code>, <code>oracledb</code>, <code>mongodb</code> e assim por diante) e passa a instância para o adaptador. Os drivers são peer dependencies opcionais."
+      ],
+      [
+        "O kastor funciona em runtimes serverless e edge?",
+        "Sim, onde o driver funcionar: Cloudflare Workers com D1, Turso por HTTP, Neon, Supabase e Vercel Postgres por pools compatíveis com pg, Bun com bun:sqlite e Deno com especificadores npm. O núcleo não tem imports exclusivos do Node."
+      ],
+      [
+        "O kastor é gratuito?",
+        "Sim. O kastor é open source sob a licença MIT, incluindo a CLI, as migrações e o studio."
+      ]
+    ]
+  },
+  "closing": {
+    "title": "Assente o primeiro tronco.",
+    "text": "Uma instalação, um arquivo de schema, e seu banco de dados fica tipado de ponta a ponta.",
+    "cta": "Começar"
+  },
+  "fwTags": {
+    "nextjs": "App Router, server components, server actions",
+    "nuxt": "Rotas de servidor do Nitro",
+    "sveltekit": "funções load e form actions",
+    "remix": "loaders e actions no modo framework",
+    "astro": "páginas e endpoints sob demanda",
+    "express": "um cliente por processo",
+    "fastify": "decore a instância",
+    "nestjs": "um módulo global e um provider",
+    "hono": "Node, Bun, Deno e Workers",
+    "adonisjs": "um módulo de serviço ao lado do Lucid ou no lugar dele",
+    "bun": "bun:sqlite, sem driver para instalar",
+    "deno": "especificadores npm",
+    "workers": "D1, ou Postgres por um pooler",
+    "electron": "SQLite no processo principal, IPC tipado",
+    "lambda": "reutilize entre invocações aquecidas"
+  }
+}

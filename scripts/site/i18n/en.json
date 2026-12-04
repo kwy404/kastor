@@ -1,0 +1,447 @@
+{
+  "lang": "en",
+  "htmlLang": "en",
+  "ogLocale": "en_US",
+  "langName": "English",
+  "meta": {
+    "title": "kastor: the TypeScript ORM for almost every database",
+    "description": "A TypeScript ORM with types inferred from a plain TypeScript schema. One API on SQL databases and MongoDB.",
+    "ogAlt": "kastor: the TypeScript ORM for almost every database"
+  },
+  "chrome": {
+    "skip": "Skip to content",
+    "nav": {
+      "playground": "Playground",
+      "databases": "Databases",
+      "features": "Features",
+      "frameworks": "Frameworks",
+      "migrate": "Migrate",
+      "api": "API",
+      "guides": "Guides"
+    },
+    "navLabel": "Main",
+    "menu": "Menu",
+    "home": "kastor home",
+    "github": "kastor on GitHub",
+    "npm": "kastor on npm",
+    "theme": "Switch between light and dark",
+    "getStarted": "Get started",
+    "search": "Search docs",
+    "searchLabel": "Search the site",
+    "searchPlaceholder": "Search guides, API and databases",
+    "searchResults": "Results",
+    "searchSuggestions": "Suggestions",
+    "searchEmpty": "Kas looked under every log. Nothing matches that yet.",
+    "searchEmptySub": "Try a method name, a database or a framework.",
+    "searchOpen": "open",
+    "searchMove": "move",
+    "searchClose": "close",
+    "searchCloseButton": "Close search",
+    "dbLabel": "Database for the examples",
+    "langLabel": "Language",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "foot": {
+    "about": "The TypeScript ORM for almost every database. One schema, inferred types and the same queries on ten databases.",
+    "changelog": "Changelog",
+    "product": "Product",
+    "migrate": "Migrate",
+    "frameworks": "Frameworks",
+    "guides": "Guides",
+    "more": "More from kwy404",
+    "links": {
+      "playground": "Playground",
+      "databases": "Database support",
+      "features": "Features",
+      "studio": "Studio",
+      "start": "Get started",
+      "api": "API reference",
+      "guides": "All guides",
+      "pt": "Guias em portugu&ecirc;s",
+      "migrate": "Migrate to kastor",
+      "frameworks": "All frameworks"
+    },
+    "madeBy": "Made by",
+    "builtWith": "Built with <a href=\"https://kwy404.github.io/monsoon/\">Monsoon</a>, <a href=\"https://kwy404.github.io/Voodoo.js/\">Voodoo.js</a> and <a href=\"https://kwy404.github.io/glyphfox/\">glyphfox</a>. MIT licensed.",
+    "kasSay": "Kas here. One query per include tree, every time. Now back to the dam.",
+    "kasButton": "Say hi to Kas, the kastor beaver"
+  },
+  "hero": {
+    "stamp": "New in 0.2.1",
+    "stampText": "ten databases, one schema",
+    "title": "The TypeScript ORM for <em class=\"kx-cut\">every database</em>.",
+    "lead": "Write your schema in plain TypeScript and the types are there as you type. No generate step. One query API on SQL databases and MongoDB.",
+    "tutorial": "Try the tutorial",
+    "start": "Get started",
+    "install": "Install",
+    "cutList": "Cut list",
+    "entries": [
+      [
+        "Try it in five steps",
+        "A table, a relation, an include and a migration, right here in the browser."
+      ],
+      [
+        "Start a project",
+        "Install, create the client and run a first query on your database."
+      ],
+      [
+        "Read the reference",
+        "Every method, filter, error code and CLI command, with examples."
+      ]
+    ],
+    "entriesLabel": "Where to go next",
+    "sceneLabel": "Kas the beaver stacking a dam of logs. Each log end is stamped with a table name: users, posts, tags and post_tags.",
+    "logHint": "Every table is a log, every relation a joint. Open a log end to read its columns.",
+    "columns": "columns",
+    "relation": "joined to",
+    "stampFor": "Branded for"
+  },
+  "strip": {
+    "title": "Pick your database. Every example on this page follows."
+  },
+  "playground": {
+    "eyebrow": "Live playground",
+    "title": "Learn kastor in five small steps",
+    "lead": "The real kastor compiler runs in your browser. Each step asks for one small edit and checks it as you type: the result type comes from the TypeScript compiler, and the SQL follows the database you pick.",
+    "modeLabel": "Playground mode",
+    "tutorial": "Tutorial",
+    "examples": "Examples",
+    "stepsLabel": "Tutorial steps",
+    "stepCount": "Step {n} of {total}",
+    "back": "Back",
+    "show": "Show me",
+    "next": "Next",
+    "yourTurn": "Your turn: make the edit, or press Show me.",
+    "doneStep": "Done. On to the next step.",
+    "doneAll": "Done. That is the whole loop.",
+    "finish": "<strong>All five steps done.</strong> Install kastor and keep the schema you just wrote.",
+    "finishCta": "Start a project",
+    "examplesLabel": "Examples",
+    "files": "Files",
+    "loading": "Loading the compiler",
+    "output": "Output",
+    "outType": "Result type",
+    "outSql": "SQL",
+    "outMigration": "Migration",
+    "outRows": "Rows",
+    "dbs": "Database",
+    "sideBySide": "Side by side",
+    "typeHere": "// The inferred type appears here",
+    "rowsNote": "Runs your query against an in-memory SQLite database (sql.js) seeded with sample rows. Loads about 1 MB the first time.",
+    "run": "Run on SQLite",
+    "rowsLoading": "Loading SQLite (sql.js) and seeding sample rows",
+    "foot": "kastor {version} compiled for the browser from the same source as the npm package.",
+    "footLive": "kastor {version} compiled from source, TypeScript {ts} checking the types, all in your browser.",
+    "noscript": "The playground needs JavaScript. Every guide below shows the same API with highlighted code.",
+    "typeErrors1": "1 type error",
+    "typeErrorsN": "{n} type errors",
+    "checked": "checked in {ms} ms",
+    "schemaError": "schema error",
+    "compiledLoading": "compiled, loading TypeScript",
+    "noChecker": "// The type checker could not start in this browser.",
+    "noWorkers": "// The type checker needs Web Workers.",
+    "sqljsFail": "Could not load sql.js from jsDelivr."
+  },
+  "tutorial": [
+    {
+      "title": "Create a table",
+      "text": "A table is a plain TypeScript value. Add a <code>name</code> column to <code>users</code>, for example <code>name: t.string().nullable(),</code> and watch the CREATE TABLE statement follow."
+    },
+    {
+      "title": "Add a relation",
+      "text": "Every post needs an author. Add <code>authorId: t.int().references(() =&gt; users.id),</code> to <code>posts</code>. The migration gains a foreign key."
+    },
+    {
+      "title": "Include related rows",
+      "text": "The schema now declares <code>relations</code>. In query.ts, add <code>include: { posts: true }</code>. The result type gains <code>posts</code>, and the SQL is still one statement."
+    },
+    {
+      "title": "Change the schema, read the migration",
+      "text": "Add <code>views: t.int().default(0),</code> to <code>posts</code>. The Migration tab shows the SQL that <code>npx kastor migrate dev</code> writes for a new database; on an existing one it writes only the change."
+    },
+    {
+      "title": "Run it",
+      "text": "Open the Rows tab to run the query on a real SQLite database in this page, seeded with sample rows. Then pick another database: the SQL follows."
+    }
+  ],
+  "types": {
+    "eyebrow": "Schema and types",
+    "title": "Write a schema, get types instantly",
+    "lead": "Tables and relations are ordinary TypeScript values. The compiler infers every result from them, so the types are already there on the next keystroke.",
+    "points": [
+      [
+        "Plain TypeScript.",
+        "No schema language, no extension, and your editor understands every line."
+      ],
+      [
+        "No generate step.",
+        "Nothing to rerun after a change, nothing to forget in CI."
+      ],
+      [
+        "Shaped by the query.",
+        "Includes add relations to the result, <code>select</code> narrows it."
+      ],
+      [
+        "Rename safely.",
+        "Rename a column and every call site lights up in the editor."
+      ]
+    ],
+    "upToDate": "Types up to date",
+    "tipHead": "Inferred, not generated",
+    "tipLabel": "Inferred type of user"
+  },
+  "includes": {
+    "eyebrow": "Relations",
+    "title": "Nested includes in one query",
+    "lead": "Ask for authors and their latest posts and kastor sends one statement, built for the database you run. Never one query per row.",
+    "foot": "One statement per call. Compiled at build time by the same code that ships on npm.",
+    "points": [
+      [
+        "JSON aggregation",
+        "on PostgreSQL, MySQL, MariaDB, SQLite, SQL Server and Oracle."
+      ],
+      [
+        "One pipeline",
+        "with <code>$lookup</code> stages on MongoDB."
+      ],
+      [
+        "Every level",
+        "takes its own where, orderBy, take and select."
+      ]
+    ],
+    "jointQuery": "the query",
+    "jointSql": "one statement"
+  },
+  "migrations": {
+    "eyebrow": "Migrations",
+    "title": "Migrations you can read",
+    "lead": "Change the schema, run one command. kastor diffs it against the live database, explains the plan in plain English and writes a SQL file you review and commit.",
+    "points": [
+      [
+        "Careful by default.",
+        "Warns before anything that can fail or lose data, and asks before it treats a rename as a drop."
+      ],
+      [
+        "Plain SQL files.",
+        "One folder per migration, a header that says what changed, nothing hidden."
+      ],
+      [
+        "Built for CI.",
+        "<code>migrate deploy</code> applies pending files, <code>migrate status</code> catches drift."
+      ],
+      [
+        "Existing database?",
+        "<code>db pull</code> writes the schema from it, <code>migrate baseline</code> adopts it."
+      ],
+      [
+        "Coming from Prisma?",
+        "<code>kastor import prisma</code> converts schema.prisma and keeps the history. See the <a href=\"{root}migrate-to-kastor.html\">migration guides</a>."
+      ]
+    ],
+    "ringsTitle": "Read the history ring by ring",
+    "ringsLead": "Every migration is a growth ring. Pick one to read the SQL file it left behind.",
+    "ringsLabel": "Migrations of this schema",
+    "rings": [
+      [
+        "init",
+        "Create users and posts"
+      ],
+      [
+        "add_author",
+        "Join posts to users"
+      ],
+      [
+        "add_slug_and_views",
+        "Add slug and views"
+      ]
+    ]
+  },
+  "studio": {
+    "eyebrow": "Studio",
+    "title": "See your data. Edit it. Understand the shape.",
+    "lead": "Run <code>npx kastor studio</code> and a local web UI opens on your machine: browse every table, filter and search, edit rows, follow foreign keys and read the diagram of the whole database.",
+    "views": "Studio views",
+    "data": "Data",
+    "diagram": "Diagram",
+    "altData": "The kastor studio browsing the posts table: filters, rows, foreign keys and actions",
+    "altDiagram": "The kastor studio diagram of users, posts, tags and post_tags with their foreign keys",
+    "caption": "Real screenshots of <code>npx kastor studio</code> on the playground schema with SQLite.",
+    "points": [
+      "Runs on 127.0.0.1 behind a private session token, with your own config.",
+      "Filters, text search, paging and a read only mode for data you must not touch.",
+      "A diagram drawn from the live schema, downloadable as SVG."
+    ]
+  },
+  "runtimes": {
+    "eyebrow": "Runtimes",
+    "title": "Runs everywhere your code runs",
+    "lead": "The core has no Node only imports and ships no drivers, so kastor goes wherever your driver goes: servers, serverless functions and the edge.",
+    "notes": {
+      "node": "18, 20, 22 and 24",
+      "bun": "bun:sqlite built in",
+      "deno": "npm: specifiers",
+      "workers": "D1, Turso, Neon",
+      "vercel": "Node and edge functions",
+      "netlify": "Functions and edge"
+    },
+    "fwTitle": "Complete setups for {n} frameworks",
+    "allSetups": "All framework setups",
+    "fwGuides": "Framework guides"
+  },
+  "start": {
+    "eyebrow": "Get started",
+    "title": "Get started in 60 seconds",
+    "lead": "Three steps for the database you picked. The schema from the tutorial is all you need: put it in <code>src/db/schema.ts</code>.",
+    "step1": "Install kastor and the driver",
+    "step2": "Create the client",
+    "step3": "Create the tables and query",
+    "tabs": "Database"
+  },
+  "matrix": {
+    "eyebrow": "Database support",
+    "title": "One schema, ten databases",
+    "lead": "Every adapter takes the driver you already use. The same queries compile to each dialect: JSON aggregation for includes, the native way to return written rows, the native upsert.",
+    "label": "Database support matrix",
+    "cols": [
+      "Database",
+      "Import",
+      "Driver",
+      "Includes",
+      "Written rows",
+      "Upsert",
+      "Paging",
+      "Transactions",
+      "Migrations"
+    ],
+    "yes": "yes",
+    "inList": "IN list per level",
+    "batch": "Batch",
+    "note": "The adapters share one conformance suite, run against real databases in CI. Serverless Postgres (Neon, Supabase, Vercel Postgres) runs through pg compatible pools and PlanetScale through mysql2."
+  },
+  "tour": {
+    "eyebrow": "Everything else",
+    "title": "Everything a data layer needs",
+    "lead": "{n} more details. Each one is real code that runs on every supported database.",
+    "label": "Features"
+  },
+  "features": {
+    "schema": [
+      "Schema in plain TypeScript",
+      "Tables, columns, indexes and relations are ordinary TypeScript values. No schema language to learn, no extension to install, and your editor already understands every line."
+    ],
+    "types": [
+      "Types inferred as you type",
+      "There is no generate step. Change a column and every query that touches it is checked again on the next keystroke, in the editor and in CI, with nothing to regenerate."
+    ],
+    "queries": [
+      "Friendly, familiar queries",
+      "findMany, findUnique, create, update, upsert, count, aggregate and groupBy with where, select, orderBy, take, skip, cursor and distinct. Filters read like the sentence you would say out loud."
+    ],
+    "includes": [
+      "Nested includes in one query",
+      "Relations load with JSON aggregation inside a single statement on every SQL database, and as $lookup stages of one pipeline on MongoDB. Never one query per row."
+    ],
+    "writes": [
+      "Nested writes",
+      "Create a row with its children, or connect it to existing ones, in one call. kastor splits the work into single table writes inside one transaction."
+    ],
+    "transactions": [
+      "Transactions, both ways",
+      "An interactive callback when one step depends on the last, or an array of queries that run together. Errors roll everything back."
+    ],
+    "raw-sql": [
+      "Typed raw SQL",
+      "When a query is easier in SQL, write SQL. Template values become parameters, never string concatenation, and the row type is yours to declare."
+    ],
+    "errors": [
+      "Errors that tell you the fix",
+      "Driver errors become a KastorError with a stable code, a plain English message and a hint, the same on every database."
+    ],
+    "migrations": [
+      "Automatic migrations",
+      "kastor diffs your TypeScript schema against the live database and writes a readable SQL file you can review and edit. A renamed column is a question, never a silent drop."
+    ],
+    "pull": [
+      "Existing database? Pull it",
+      "Point kastor at a database you already have and it writes the TypeScript schema for you, relations included, so you can start querying in minutes."
+    ],
+    "soft-delete": [
+      "Soft delete and cursor pages",
+      "Mark a table with softDelete and deletes set a timestamp instead, filtered out everywhere, includes too. findPage returns opaque cursors for stable infinite scroll."
+    ]
+  },
+  "dbNotes": {
+    "postgres": "Also Neon, Supabase and Vercel Postgres through pg compatible pools.",
+    "cockroach": "Serializable by default: kastor surfaces retry errors as SERIALIZATION_FAILURE.",
+    "mysql": "PlanetScale works through mysql2.",
+    "mariadb": "Works with the mariadb driver, or with mysql2 against a MariaDB server.",
+    "sqlite": "Also node:sqlite and bun:sqlite with the same adapter.",
+    "libsql": "Turso in the cloud, file: URLs and embedded replicas locally.",
+    "d1": "D1 has no interactive transactions: the array form of $transaction runs as one D1 batch, the callback form is refused by default.",
+    "mssql": "Azure SQL works with the same driver.",
+    "oracle": "node-oracledb thin mode: no Instant Client to install.",
+    "mongodb": "Keys are ObjectIds exposed as strings by default; `mongodb(db, { ids: 'int' })` keeps numbers like SQL. Transactions need a replica set (a single node one works locally)."
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Questions people ask",
+    "lead": "Still curious? Open an issue on <a href=\"https://github.com/kwy404/kastor/issues\">GitHub</a> and Kas will take a look.",
+    "items": [
+      [
+        "Which databases does kastor support?",
+        "PostgreSQL, CockroachDB, MySQL, MariaDB, SQLite (better-sqlite3, node:sqlite, bun:sqlite), libSQL and Turso, Cloudflare D1, SQL Server, Oracle and MongoDB, with one schema and one query API."
+      ],
+      [
+        "Does kastor need a generate step or a binary engine?",
+        "No. Types are inferred from the schema by the TypeScript compiler as you type, and queries are compiled to SQL in plain JavaScript. There is nothing to regenerate in CI and nothing native to download."
+      ],
+      [
+        "How does kastor avoid N+1 queries?",
+        "Nested includes load in one statement per root call: JSON aggregation on every SQL database and a single aggregation pipeline with $lookup stages on MongoDB. Never one query per row. See <a href=\"{root}avoid-n-plus-1-queries.html\">the N+1 guide</a>."
+      ],
+      [
+        "How do I migrate from Prisma to kastor?",
+        "Run <code>npx kastor import prisma</code> to turn schema.prisma into a TypeScript schema, then <code>npx kastor migrate baseline --from-prisma prisma/migrations</code> so the migrations Prisma already applied stay recorded. Your data never moves. The <a href=\"{root}migrate-from-prisma.html\">Prisma migration guide</a> maps every client call, and the <a href=\"{root}migrate-to-kastor.html\">migration hub</a> covers Drizzle, TypeORM, Sequelize, Knex, Mongoose, Laravel, Django and Rails."
+      ],
+      [
+        "Can I use kastor with an existing database?",
+        "Yes. Run <code>npx kastor db pull</code> to introspect the live database into a TypeScript schema file, relations included, then query it right away. Migrations can take over from there when you are ready."
+      ],
+      [
+        "Which drivers does kastor install?",
+        "None. kastor ships no database drivers: you install the one you want (<code>pg</code>, <code>mysql2</code>, <code>better-sqlite3</code>, <code>mssql</code>, <code>oracledb</code>, <code>mongodb</code> and so on) and pass its instance to the adapter. Drivers are optional peer dependencies."
+      ],
+      [
+        "Does kastor work on serverless and edge runtimes?",
+        "Yes, wherever the driver works: Cloudflare Workers with D1, Turso over HTTP, Neon, Supabase and Vercel Postgres through pg compatible pools, Bun with bun:sqlite and Deno with npm specifiers. The core has no Node only imports."
+      ],
+      [
+        "Is kastor free?",
+        "Yes. kastor is open source under the MIT license, including the CLI, migrations and the studio."
+      ]
+    ]
+  },
+  "closing": {
+    "title": "Lay the first log.",
+    "text": "One install, one schema file, and your database is typed end to end.",
+    "cta": "Get started"
+  },
+  "fwTags": {
+    "nextjs": "App Router, server components, server actions",
+    "nuxt": "Nitro server routes",
+    "sveltekit": "load functions and form actions",
+    "remix": "loaders and actions in framework mode",
+    "astro": "on-demand pages and endpoints",
+    "express": "one client per process",
+    "fastify": "decorate the instance",
+    "nestjs": "a global module and a provider",
+    "hono": "Node, Bun, Deno and Workers",
+    "adonisjs": "a service module next to or instead of Lucid",
+    "bun": "bun:sqlite, no driver to install",
+    "deno": "npm specifiers",
+    "workers": "D1, or Postgres through a pooler",
+    "electron": "SQLite in the main process, typed IPC",
+    "lambda": "reuse across warm invocations"
+  }
+}

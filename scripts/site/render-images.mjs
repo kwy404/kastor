@@ -2,13 +2,14 @@
 // Edge or Chrome. Templates are plain HTML pages built from the same art as
 // the site. Run with: node scripts/build-site.mjs --images
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { litMark, logo } from './art/brand.mjs';
+import { logo } from './art/brand.mjs';
 import { DATABASES, dbSymbol } from './art/icons.mjs';
 import { illustration } from './art/illustrations.mjs';
+import { heroScene } from './art/linocut.mjs';
 import { VERSION } from './layout.mjs';
 
 const BROWSERS = [
@@ -21,70 +22,79 @@ const BROWSERS = [
 ].filter(Boolean);
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=block">';
+const FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Zilla+Slab:wght@700&display=block">';
+// The site stylesheet gives the cards the same tokens and the same scene colors as the pages.
+const SITE_CSS = readFileSync(new URL('./static/site.css', import.meta.url), 'utf8');
 
 function base(w, h, body, extra = '') {
-  return `<!doctype html><html><head><meta charset="utf-8">${FONTS}<style>
-*{box-sizing:border-box}html,body{margin:0;width:${w}px;height:${h}px;overflow:hidden}
-body{background:#0a0a0a;color:#ededed;font-family:Geist,'Segoe UI',sans-serif;position:relative;-webkit-font-smoothing:antialiased;
-  --lm-hi:#6b6b6b;--lm-mid:#262626;--lm-lo:#0c0c0c;--lm-side:#1a1a1a;--lm-grain:#fff;--lm-grainOp:.06;--lm-rim:#ffc27a;--lm-rimOp:.7;--lm-edge:#000;--lm-edgeOp:.5;--lm-halo:.6;
-  --il-card:#111;--il-line:#2b2b2b;--il-dim:#4d4d4d;--il-ink:#ededed}
-.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:56px 56px;background-position:-1px -1px;-webkit-mask-image:radial-gradient(ellipse 70% 80% at 30% 50%,#000 20%,transparent 75%)}
-.glow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(240,138,60,.38),rgba(240,138,60,0));filter:blur(10px)}
-.mono{font-family:'Geist Mono',Consolas,monospace}
-.brand{display:flex;align-items:center;gap:12px;font:700 30px Geist,sans-serif;letter-spacing:-.04em;color:#ededed}
-.brand svg{width:34px;height:34px;color:#ededed}
-.chip{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 15px 0 11px;border:1px solid #262626;border-radius:99px;background:#111;font:500 16px Geist,sans-serif;color:#a1a1a1}
-.chip svg{width:20px;height:20px}
-.acc{background:linear-gradient(90deg,#ffb547,#d4622b);-webkit-background-clip:text;background-clip:text;color:transparent}
-.rule{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent)}
+  return `<!doctype html><html data-theme="light"><head><meta charset="utf-8">${FONTS}<style>${SITE_CSS}
+*,*::before,*::after{box-sizing:border-box;animation:none!important;transition:none!important}
+html,body{margin:0;width:${w}px;height:${h}px;overflow:hidden}
+body{position:relative;background:var(--bg);color:var(--fg);font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
+.og-brand{display:flex;align-items:center;gap:12px;font:700 34px var(--font-display);color:var(--fg)}
+.og-brand svg{width:36px;height:36px}
+.og-ver{font:700 15px var(--font-mono);border:2px solid var(--edge);border-radius:3px;padding:3px 8px;transform:rotate(-3deg);margin-left:6px}
+.og-h{font-family:var(--font-display);font-weight:700;line-height:.98;letter-spacing:-.015em;color:var(--fg)}
+.og-h em{font-style:normal;color:var(--k-ember-t)}
+.og-chip{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 10px;border:2px solid var(--edge);border-radius:5px 7px 4px 6px;background:var(--card);box-shadow:2px 2px 0 var(--ink-edge);font:600 16px var(--font-sans);color:var(--fg)}
+.og-chip svg{width:20px;height:20px}
+.og-frame{position:absolute;border:3px solid var(--edge);border-radius:12px 16px 10px 15px;background:var(--k-sky);overflow:hidden;box-shadow:8px 8px 0 var(--ink-edge)}
+.og-frame .kx-print{position:absolute;top:0;left:50%;height:100%;aspect-ratio:40/21;transform:translateX(-50%)}
+.og-kicker{font:700 16px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-2)}
+.og-kicker b{display:inline-block;padding:4px 8px;border:2px solid var(--k-ember-t);border-radius:3px;color:var(--k-ember-t);transform:rotate(-4deg);margin-right:10px}
+.og-foot{position:absolute;font:700 15px var(--font-mono);letter-spacing:.06em;color:var(--fg-2)}
+.og-kerf{position:absolute;left:0;width:100%;height:14px;color:var(--line-3)}
 ${extra}
-</style></head><body><div class="grid"></div>${body}</body></html>`;
+</style></head><body>${body}</body></html>`;
 }
 
 function chips(list) {
-  return list.map((d) => `<span class="chip"><svg viewBox="0 0 24 24">${dbSymbol(d, '#a1a1a1')}</svg>${esc(d.name)}</span>`).join('');
+  return list.map((d) => `<span class="og-chip"><svg viewBox="0 0 24 24">${dbSymbol(d, 'currentColor')}</svg>${esc(d.name)}</span>`).join('');
 }
 
-/** The large brand card used for the GitHub social preview and docs/og.png. */
+const kerfLine = (y) => {
+  let d = 'M0 10';
+  for (let x = 0; x < 1400; x += 24) d += ' l12 -8 l12 8';
+  return `<svg class="og-kerf" style="top:${y}px" viewBox="0 0 1400 20" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+};
+
+/** The large brand card used for the GitHub social preview and docs/og.png: the timber yard print beside the title. */
 export function brandCard(w, h) {
   const k = h / 630;
-  const shown = DATABASES.filter((d) => ['postgres', 'mysql', 'sqlite', 'mssql', 'oracle', 'mongodb'].includes(d.id));
+  const shown = DATABASES.filter((d) => ['postgres', 'mysql', 'sqlite', 'mongodb'].includes(d.id));
   return base(
     w,
     h,
-    `<div class="glow" style="left:${-40 * k}px;top:${40 * k}px;width:${640 * k}px;height:${560 * k}px"></div>
-<div style="position:absolute;left:${10 * k}px;top:${92 * k}px;width:${560 * k}px;height:${448 * k}px">${litMark({ vars: true, id: 'og-k' }).replace('width="600" height="480"', 'width="100%" height="100%"')}</div>
-<div style="position:absolute;left:${560 * k}px;top:${92 * k}px;right:${56 * k}px">
-  <div class="brand">${logo({ size: 34, id: 'og-logo' })}kastor<span class="mono" style="font-size:15px;font-weight:500;color:#737373;letter-spacing:0;margin-left:6px;border:1px solid #262626;border-radius:99px;padding:3px 10px">${VERSION}</span></div>
-  <div style="font-size:${62 * k}px;font-weight:700;line-height:1.02;letter-spacing:-.045em;margin-top:${34 * k}px">The TypeScript ORM for <span class="acc">every database</span>.</div>
-  <div style="font-size:${23 * k}px;color:#a1a1a1;margin-top:${22 * k}px;line-height:1.45;letter-spacing:-.01em;max-width:${560 * k}px">Schema in plain TypeScript, types as you type. No generate step. Nested includes in one query.</div>
-  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:${30 * k}px;max-width:${600 * k}px">${chips(shown)}<span class="chip" style="padding-left:15px">+4 more</span></div>
+    `<div style="position:absolute;left:${60 * k}px;top:${54 * k}px;width:${560 * k}px">
+  <div class="og-brand">${logo({ size: 36, id: 'og-logo' })}kastor<span class="og-ver">${VERSION}</span></div>
+  <div class="og-h" style="font-size:${70 * k}px;margin-top:${40 * k}px">The TypeScript ORM for <em>every database</em>.</div>
+  <div style="font-size:${23 * k}px;color:var(--fg-2);margin-top:${22 * k}px;line-height:1.45">Schema in plain TypeScript, types as you type. No generate step. Nested includes in one query.</div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:${28 * k}px">${chips(shown)}<span class="og-chip" style="padding-left:14px">+6 more</span></div>
 </div>
-<div class="mono" style="position:absolute;left:${560 * k}px;bottom:${40 * k}px;font-size:15px;color:#737373">kwy404.github.io/kastor</div>`,
+<div class="og-frame" style="left:${650 * k}px;top:${54 * k}px;width:${w - 650 * k - 52 * k}px;height:${470 * k}px"><div class="kx-print">${heroScene({ id: 'og' })}</div></div>
+<div class="og-foot" style="left:${650 * k}px;bottom:${40 * k}px">kwy404.github.io/kastor</div>`,
   );
 }
 
-const SECTION = { migrate: ['MIGRATE', 'migrate'], frameworks: ['FRAMEWORKS', 'frameworks'] };
+const SECTION = { migrate: ['MIGRATE', 'migrate'], frameworks: ['SETUPS', 'frameworks'] };
 
-/** One Open Graph image per guide. */
+/** One Open Graph image per guide: the title and a spot print. */
 export function guideCard(meta, w = 1200, h = 630) {
   const pt = meta.lang === 'pt-BR';
   const [label, kind] = SECTION[meta.section] || [pt ? 'GUIA' : 'GUIDE', 'guide'];
   const len = meta.h1.length;
-  const size = len > 70 ? 46 : len > 50 ? 54 : 62;
+  const size = len > 70 ? 50 : len > 50 ? 58 : 66;
   return base(
     w,
     h,
-    `<div class="glow" style="right:-60px;top:110px;width:620px;height:460px"></div>
-<div style="position:absolute;left:68px;top:60px" class="brand">${logo({ size: 34, id: 'og-logo' })}kastor</div>
-<div style="position:absolute;left:68px;top:168px;width:560px">
-  <div class="mono" style="font-size:16px;letter-spacing:.14em;color:#a1a1a1"><span class="acc" style="font-weight:600">${label}</span>&nbsp;&nbsp;/&nbsp;&nbsp;${esc(meta.crumb.toUpperCase())}</div>
-  <div style="font-size:${size}px;font-weight:700;line-height:1.04;margin-top:24px;letter-spacing:-.045em">${esc(meta.h1)}</div>
+    `<div style="position:absolute;left:64px;top:56px" class="og-brand">${logo({ size: 36, id: 'og-logo' })}kastor</div>
+<div style="position:absolute;left:64px;top:170px;width:560px">
+  <div class="og-kicker"><b>${label}</b>${esc(meta.crumb.toUpperCase())}</div>
+  <div class="og-h" style="font-size:${size}px;margin-top:26px">${esc(meta.h1)}</div>
 </div>
-<div style="position:absolute;right:56px;top:150px;width:470px;height:294px;border-radius:18px;border:1px solid #222;background:#0d0d0d;overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.8)">${illustration(kind, { id: 'og-il' }).replace('width="320" height="200"', 'width="100%" height="100%"')}</div>
-<div class="rule" style="bottom:96px"></div>
-<div class="mono" style="position:absolute;left:68px;bottom:42px;font-size:16px;color:#737373;display:flex;gap:28px"><span>kwy404.github.io/kastor</span><span>${esc(meta.readTime)}</span></div>`,
+<div class="og-frame" style="right:60px;top:150px;width:480px;height:300px;background:var(--card)">${illustration(kind, { id: 'og-il' }).replace('width="320" height="200"', 'width="100%" height="100%"')}</div>
+${kerfLine(520)}
+<div class="og-foot" style="left:64px;bottom:40px;display:flex;gap:28px"><span>kwy404.github.io/kastor</span><span>${esc(meta.readTime)}</span></div>`,
   );
 }
 

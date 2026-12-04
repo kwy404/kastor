@@ -13,8 +13,8 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { writeAssets } from './site/assets.mjs';
 import { API } from './site/content/api.mjs';
-import { FAQ, fileBadge, homeBody, homeJsonLd } from './site/home.mjs';
-import { SITE, UPDATED, esc, page } from './site/layout.mjs';
+import { FAQ, fileBadge, homeBody, homeJsonLd, prepareHome } from './site/home.mjs';
+import { LANGS, SITE, UPDATED, esc, homePath, page, strings } from './site/layout.mjs';
 import { apiBody, frameworksBody, guideBody, guideJsonLd, guideUrl, hubBody, hubJsonLd, migrateHubBody, migrateHubJsonLd, notFoundBody } from './site/pages.mjs';
 import { FRAMEWORKS } from './site/content/frameworks.mjs';
 import { bundlePlayground } from './site/bundle.mjs';
@@ -52,7 +52,7 @@ export function frame(code, opts = {}) {
   if (lang === 'text') inner = inner.replace(/<span class="line"><span>/g, '<span class="line"><span style="--shiki-light:#000000;--shiki-dark:#D4D4D4">');
   const id = `code-${++codeId}`;
   const cls = ['frame', `frame-${kind}`, opts.compact ? 'frame-compact' : ''].filter(Boolean).join(' ');
-  return `<figure class="${cls}" data-lang="${lang}"><div class="frame-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="frame-tab">${fileBadge(kind === 'terminal' ? 'bash' : lang)}<span>${esc(title)}</span></span><button type="button" class="frame-copy" v-copy-from="#${id}" aria-label="Copy ${esc(title)}"><svg class="ic" aria-hidden="true"><use href="#u-copy"/></svg><span>Copy</span></button></div><pre class="shiki" tabindex="0"><code id="${id}">${inner}</code></pre></figure>`;
+  return `<figure class="${cls}" data-lang="${lang}"><div class="frame-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="frame-tab">${fileBadge(kind === 'terminal' ? 'bash' : lang)}<span>${esc(title)}</span></span><button type="button" class="frame-copy" v-copy-from="#${id}" aria-label="${opts.copy || 'Copy'} ${esc(title)}"><svg class="ic" aria-hidden="true"><use href="#u-copy"/></svg><span>${opts.copy || 'Copy'}</span></button></div><pre class="shiki" tabindex="0"><code id="${id}">${inner}</code></pre></figure>`;
 }
 
 const unescape = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
@@ -135,6 +135,7 @@ if (!args.has('--no-bundle')) {
   features = result.features || {};
   if (result.error) console.warn(`playground bundle skipped: ${result.error}`);
 }
+await prepareHome();
 
 // ---------- Pages ----------
 
@@ -147,19 +148,28 @@ const alternatesFor = (meta) => {
   return [...pairs, ['x-default', en[1]]];
 };
 
-codeId = 0;
-out['index.html'] = page(
-  {
-    kind: 'home',
-    path: '',
-    dbSwitch: true,
-    title: 'kastor: the TypeScript ORM for almost every database',
-    description: 'A TypeScript ORM with types inferred from a plain TypeScript schema. One API on SQL databases and MongoDB.',
-    jsonld: homeJsonLd(guides),
-  },
-  homeBody({ frame, guides, features }),
-  guides,
-);
+// The home page in four languages: en at the root, pt, es and ja in folders.
+const HOME_ALTERNATES = [...LANGS.map((l) => [strings(l).htmlLang, homePath(l)]), ['x-default', '']];
+for (const lang of LANGS) {
+  codeId = 0;
+  const t = strings(lang);
+  out[`${homePath(lang)}index.html`] = page(
+    {
+      kind: 'home',
+      path: homePath(lang),
+      depth: lang === 'en' ? 0 : 1,
+      lang: t.htmlLang,
+      dbSwitch: true,
+      title: t.meta.title,
+      description: t.meta.description,
+      ogImage: 'og.png',
+      alternates: HOME_ALTERNATES,
+      jsonld: homeJsonLd(guides, lang),
+    },
+    homeBody({ frame: (code, opts = {}) => frame(code, { copy: t.chrome.copy, ...opts }), guides, features, lang }),
+    guides,
+  );
+}
 
 codeId = 0;
 out['frameworks.html'] = page(
@@ -271,7 +281,7 @@ const search = [
 out['search.json'] = JSON.stringify(search.map((s) => ({ ...s, url: s.home ? `./${s.url}` : s.url })));
 
 const urls = [
-  ['', 'weekly', '1.0'],
+  ...LANGS.map((l) => [homePath(l), 'weekly', l === 'en' ? '1.0' : '0.9', HOME_ALTERNATES]),
   ['frameworks.html', 'monthly', '0.9'],
   ['api.html', 'monthly', '0.9'],
   ['migrate-to-kastor.html', 'monthly', '0.9'],
