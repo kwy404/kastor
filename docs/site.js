@@ -284,19 +284,225 @@ function setDb(id) {
   } catch {
     // private mode: the choice lasts for this page
   }
-  for (const sel of document.querySelectorAll('[data-db-switch]')) sel.value = id;
-  for (const use of document.querySelectorAll('[data-db-icon]')) use.setAttribute('href', `#db-${id}`);
+  syncDb(id);
   dispatchEvent(new CustomEvent('kastor:db', { detail: id }));
 }
+
+/** Every database picker, the icons and the brand on the hero crate follow the choice. */
+function syncDb(id) {
+  for (const pick of $$('[data-db-switch]')) pickSelect(pick, id);
+  for (const use of $$('[data-db-icon]')) use.setAttribute('href', `#db-${id}`);
+  const opt = $(`[data-db-switch] [role="option"][data-value="${id}"] > span`);
+  for (const brand of $$('[data-hero-db]')) {
+    const name = (opt?.textContent || id).toUpperCase();
+    brand.textContent = name;
+    if (name.length > 11) brand.setAttribute('textLength', '136');
+    else brand.removeAttribute('textLength');
+    brand.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+  }
+}
+
+// ---------- Custom listboxes (database and language pickers) ----------
+
+/** Marks one option of a picker as selected and updates its button label. */
+function pickSelect(pick, value) {
+  let label = null;
+  for (const o of $$('[role="option"]', pick)) {
+    const on = o.dataset.value === value;
+    o.setAttribute('aria-selected', String(on));
+    if (on) label = o;
+  }
+  const v = $('[data-pick-label]', pick);
+  if (v && label) v.textContent = pick.dataset.pick === 'lang' ? value.toUpperCase() : label.querySelector('span')?.textContent || value;
+}
+
+function pickOpen(pick, focusLast = false) {
+  for (const other of $$('[data-pick]')) if (other !== pick) pickClose(other);
+  const btn = $('.kx-pick-btn', pick);
+  const list = $('[role="listbox"]', pick);
+  const opts = $$('[role="option"]', list);
+  list.hidden = false;
+  btn.setAttribute('aria-expanded', 'true');
+  const sel = opts.findIndex((o) => o.getAttribute('aria-selected') === 'true');
+  pickActive(pick, focusLast ? opts.length - 1 : Math.max(sel, 0));
+  list.focus();
+}
+
+function pickClose(pick, refocus = false) {
+  const btn = $('.kx-pick-btn', pick);
+  const list = $('[role="listbox"]', pick);
+  if (!list || list.hidden) return;
+  list.hidden = true;
+  btn.setAttribute('aria-expanded', 'false');
+  list.removeAttribute('aria-activedescendant');
+  if (refocus) btn.focus();
+}
+
+function pickActive(pick, i) {
+  const list = $('[role="listbox"]', pick);
+  const opts = $$('[role="option"]', list);
+  if (!opts.length) return;
+  const n = (i + opts.length) % opts.length;
+  opts.forEach((o, k) => o.classList.toggle('is-active', k === n));
+  list.setAttribute('aria-activedescendant', opts[n].id);
+  opts[n].scrollIntoView?.({ block: 'nearest' });
+}
+
+function pickChoose(pick, opt) {
+  const value = opt.dataset.value;
+  pickClose(pick, true);
+  if (pick.dataset.pick === 'lang') {
+    try {
+      localStorage.setItem('kastor:lang', value);
+      localStorage.setItem('kastor:lang-chosen', '1');
+    } catch {
+      // private mode
+    }
+    pickSelect(pick, value);
+    if (opt.dataset.href) location.href = opt.dataset.href;
+    return;
+  }
+  setDb(value);
+}
+
+let typed = '';
+let typedAt = 0;
+for (const pick of $$('[data-pick]')) {
+  const btn = $('.kx-pick-btn', pick);
+  const list = $('[role="listbox"]', pick);
+  if (!btn || !list) continue;
+  list.tabIndex = -1;
+  btn.addEventListener('click', () => (list.hidden ? pickOpen(pick) : pickClose(pick, true)));
+  btn.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      pickOpen(pick, e.key === 'ArrowUp');
+    }
+  });
+  list.addEventListener('click', (e) => {
+    const opt = e.target.closest('[role="option"]');
+    if (opt) pickChoose(pick, opt);
+  });
+  list.addEventListener('mousemove', (e) => {
+    const opt = e.target.closest('[role="option"]');
+    if (opt) pickActive(pick, $$('[role="option"]', list).indexOf(opt));
+  });
+  list.addEventListener('keydown', (e) => {
+    const opts = $$('[role="option"]', list);
+    const cur = opts.findIndex((o) => o.classList.contains('is-active'));
+    if (e.key === 'ArrowDown') pickActive(pick, cur + 1);
+    else if (e.key === 'ArrowUp') pickActive(pick, cur - 1);
+    else if (e.key === 'Home') pickActive(pick, 0);
+    else if (e.key === 'End') pickActive(pick, opts.length - 1);
+    else if (e.key === 'Enter' || e.key === ' ') {
+      if (opts[cur]) pickChoose(pick, opts[cur]);
+    } else if (e.key === 'Escape') pickClose(pick, true);
+    else if (e.key === 'Tab') return pickClose(pick);
+    else if (e.key.length === 1 && /\S/.test(e.key)) {
+      const now = Date.now();
+      typed = now - typedAt > 700 ? e.key.toLowerCase() : typed + e.key.toLowerCase();
+      typedAt = now;
+      const hit = opts.findIndex((o) => o.textContent.trim().toLowerCase().startsWith(typed));
+      if (hit < 0) return;
+      pickActive(pick, hit);
+    } else return;
+    e.preventDefault();
+    e.stopPropagation();
+  });
+  list.addEventListener('focusout', (e) => {
+    if (!pick.contains(e.relatedTarget)) pickClose(pick);
+  });
+}
+document.addEventListener('pointerdown', (e) => {
+  for (const pick of $$('[data-pick]')) if (!pick.contains(e.target)) pickClose(pick);
+});
 /** The include example is compiled for six databases; the others share a family. */
 const FAMILY = { cockroach: 'postgres', mariadb: 'mysql', libsql: 'sqlite', d1: 'sqlite' };
 const incDb = (id) => FAMILY[id] || id;
 window.kastorDb = { get: () => S.db, set: setDb };
-for (const sel of document.querySelectorAll('[data-db-switch]')) {
-  sel.value = S.db;
-  sel.addEventListener('change', () => setDb(sel.value));
+syncDb(S.db);
+
+// ---------- Hero: the stamped log ends open their columns ----------
+
+const logBtns = $$('[data-log-btn]');
+function logLight(btn, on) {
+  const name = btn.getAttribute('aria-controls').replace(/^log-/, '');
+  $(`.kx-log[data-log="${name}"]`)?.classList.toggle('is-lit', on);
 }
-for (const use of document.querySelectorAll('[data-db-icon]')) use.setAttribute('href', `#db-${S.db}`);
+function logClose(except) {
+  for (const b of logBtns) {
+    if (b === except || b.getAttribute('aria-expanded') !== 'true') continue;
+    b.setAttribute('aria-expanded', 'false');
+    document.getElementById(b.getAttribute('aria-controls')).hidden = true;
+    logLight(b, false);
+  }
+}
+for (const btn of logBtns) {
+  const card = document.getElementById(btn.getAttribute('aria-controls'));
+  const pin = btn.parentElement;
+  btn.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    logClose(btn);
+    btn.setAttribute('aria-expanded', String(open));
+    card.hidden = !open;
+    logLight(btn, open);
+    if (open) {
+      pin.classList.remove('is-low');
+      const stage = pin.closest('.kx-stage')?.getBoundingClientRect();
+      if (stage && card.getBoundingClientRect().top < stage.top) pin.classList.add('is-low');
+    }
+  });
+  btn.addEventListener('mouseenter', () => logLight(btn, true));
+  btn.addEventListener('mouseleave', () => btn.getAttribute('aria-expanded') !== 'true' && logLight(btn, false));
+}
+if (logBtns.length) {
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = logBtns.find((b) => b.getAttribute('aria-expanded') === 'true');
+    if (!open) return;
+    logClose();
+    open.focus();
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest?.('.kx-logpin')) logClose();
+  });
+}
+
+// ---------- Growth rings: one ring per migration ----------
+
+for (const rings of $$('[data-rings]')) {
+  const radios = $$('[role="radio"]', rings);
+  const bands = $$('.kx-band', rings);
+  const pick = (i, focus) => {
+    radios.forEach((r, k) => {
+      r.setAttribute('aria-checked', String(k === i));
+      r.tabIndex = k === i ? 0 : -1;
+    });
+    for (const p of $$('[data-ring-panel]', rings)) p.hidden = Number(p.dataset.ringPanel) !== i;
+    for (const b of bands) {
+      const k = Number(b.dataset.ring);
+      b.classList.toggle('is-on', k === i);
+      b.classList.toggle('is-past', k < i);
+    }
+    if (focus) radios[i].focus();
+  };
+  radios.forEach((r, i) => {
+    r.addEventListener('click', () => pick(i, false));
+    r.addEventListener('keydown', (e) => {
+      const n = radios.length;
+      let to = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') to = (i + 1) % n;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') to = (i - 1 + n) % n;
+      else if (e.key === 'Home') to = 0;
+      else if (e.key === 'End') to = n - 1;
+      if (to < 0) return;
+      e.preventDefault();
+      pick(to, true);
+    });
+  });
+  const cur = radios.findIndex((r) => r.getAttribute('aria-checked') === 'true');
+  if (radios.length) pick(cur < 0 ? radios.length - 1 : cur, false);
+}
 
 // ---------- Search (Ctrl K and /) ----------
 
