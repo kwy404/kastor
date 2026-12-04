@@ -14,7 +14,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/kwy404/kastor/blob/main/LICENSE)
 [![core size: 22 kB gzip](https://img.shields.io/badge/core-22%20kB%20gzip-e2601e)](https://www.npmjs.com/package/kastor-orm)
 
-English | [Português (Brasil)](https://github.com/kwy404/kastor/blob/main/i18n/README.pt-BR.md)
+English | [Português (Brasil)](https://github.com/kwy404/kastor/blob/main/i18n/README.pt-BR.md) | [Español](https://github.com/kwy404/kastor/blob/main/i18n/README.es.md) | [日本語](https://github.com/kwy404/kastor/blob/main/i18n/README.ja.md)
 
 [Website and live playground](https://kwy404.github.io/kastor/) · [API reference](https://kwy404.github.io/kastor/api.html) · [Guides](https://kwy404.github.io/kastor/guides.html) · [Migrate to kastor](https://kwy404.github.io/kastor/migrate-to-kastor.html) · [Frameworks](https://kwy404.github.io/kastor/frameworks.html) · [npm](https://www.npmjs.com/package/kastor-orm)
 
@@ -138,7 +138,7 @@ Try all of this without installing anything in the [live playground](https://kwy
 The script tag build exposes the whole core as the global `Kastor`, plus the shared SQL compiler, so a page can build queries and compile them to SQL with no database, like the playground on the website does. Running queries needs a server runtime (Node.js, Bun, Deno or Workers) and a driver.
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/kastor-orm@0.2.0/dist/kastor.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/kastor-orm@0.2.1/dist/kastor.js"></script>
 <script>
   const { kastor, table, t, compileOnlyDialect, defineHooks, placeholderDollar, jsonPostgres } = Kastor
   const users = table('users', { id: t.id(), email: t.string(255).unique() })
@@ -149,7 +149,7 @@ The script tag build exposes the whole core as the global `Kastor`, plus the sha
 </script>
 ```
 
-ES module build: `https://cdn.jsdelivr.net/npm/kastor-orm@0.2.0/dist/kastor.browser.js`.
+ES module build: `https://cdn.jsdelivr.net/npm/kastor-orm@0.2.1/dist/kastor.browser.js`.
 
 ## Supported databases
 
@@ -185,7 +185,7 @@ export const posts = table('posts', {
   price: t.decimal(10, 2).default('0.00'),
   publishedAt: t.datetime().map('published_at').nullable(),
 }, {
-  indexes: (p) => [uniqueIndex(p.siteId, p.slug), index(p.publishedAt)],
+  indexes: (p) => [uniqueIndex(p.siteId, p.slug), index(p.publishedAt).desc()],
 })
 
 type Post = InferSelect<typeof posts>     // what queries return
@@ -203,7 +203,7 @@ type NewPost = InferInsert<typeof posts>  // what create accepts
 | `t.bigint()` | `bigint` | `t.enum(['a', 'b'])` | `'a' \| 'b'` |
 | `t.float()` | `number` | `t.decimal(p, s)` | `string` (exact) |
 
-Modifiers: `.nullable()`, `.default(value)`, `.defaultNow()`, `.defaultRandom()`, `.defaultSql('...')`, `.unique()`, `.primaryKey()`, `.references(() => other.col, { onDelete, onUpdate })`, `.map('db_column')`, `.nativeType('varchar(64)')`. Table options: `indexes`, `primaryKey` (composite keys) and `softDelete: 'deletedAt'`.
+Modifiers: `.nullable()`, `.default(value)`, `.defaultNow()`, `.defaultRandom()`, `.defaultSql('...')`, `.unique()`, `.primaryKey()`, `.references(() => other.col, { onDelete, onUpdate })`, `.map('db_column')`, `.nativeType('varchar(64)')`. Table options: `indexes`, `primaryKey` (composite keys) and `softDelete: 'deletedAt'`. Index builders take `.unique()`, `.name('...')` and `.desc()` (every column) or `.desc(p.col)` (some columns) for descending order.
 
 Relations are declared next to the client, so tables never import each other in a cycle: `one(target, { fields, references })`, `many(target)` and `many(target, { through: joinTable })` for many to many.
 
@@ -230,6 +230,8 @@ const page = await db.posts.findMany({
 ```
 
 Filters: `equals`, `not`, `in`, `notIn`, `lt`, `lte`, `gt`, `gte`, `contains`, `startsWith`, `endsWith`, `mode: 'insensitive'`, `AND`, `OR`, `NOT`, relation filters `some`, `every`, `none`, `is`, `isNot`, and null checks. Queries are lazy: nothing runs until you `await`, and `query.toSQL()` returns the statements without running them.
+
+On SQLite, `mode: 'insensitive'` uses SQLite's `LOWER()`, which only folds ASCII letters (`É` and `é` do not match). Pass `sqlite(db, { unicodeCase: true })` with better-sqlite3 or node:sqlite (Node 22.13 and later) to replace `LOWER()` and `UPPER()` on that connection with Unicode aware versions. On libSQL, D1 and bun:sqlite, keep a lower case copy of the column (written with `toLowerCase()`) and filter on it.
 
 ## Writes and transactions
 

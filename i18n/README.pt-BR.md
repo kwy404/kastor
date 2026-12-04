@@ -14,7 +14,7 @@
 [![Licença: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/kwy404/kastor/blob/main/LICENSE)
 [![tamanho do core: 22 kB gzip](https://img.shields.io/badge/core-22%20kB%20gzip-e2601e)](https://www.npmjs.com/package/kastor-orm)
 
-[English](https://github.com/kwy404/kastor/blob/main/README.md) | Português (Brasil)
+[English](https://github.com/kwy404/kastor/blob/main/README.md) | Português (Brasil) | [Español](https://github.com/kwy404/kastor/blob/main/i18n/README.es.md) | [日本語](https://github.com/kwy404/kastor/blob/main/i18n/README.ja.md)
 
 [Site e playground ao vivo](https://kwy404.github.io/kastor/) · [Referência da API](https://kwy404.github.io/kastor/api.html) · [Guias](https://kwy404.github.io/kastor/guides.html) · [Guias em português](https://kwy404.github.io/kastor/pt-br/) · [Migrar para o kastor](https://kwy404.github.io/kastor/migrate-to-kastor.html) · [Frameworks](https://kwy404.github.io/kastor/frameworks.html) · [npm](https://www.npmjs.com/package/kastor-orm)
 
@@ -138,7 +138,7 @@ Teste tudo isso sem instalar nada no [playground ao vivo](https://kwy404.github.
 O build para tag script expõe o núcleo inteiro como a variável global `Kastor`, junto com o compilador SQL compartilhado, então uma página consegue montar consultas e compilar para SQL sem banco de dados, como faz o playground do site. As consultas precisam de um runtime de servidor (Node.js, Bun, Deno ou Workers) e de um driver.
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/kastor-orm@0.2.0/dist/kastor.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/kastor-orm@0.2.1/dist/kastor.js"></script>
 <script>
   const { kastor, table, t, compileOnlyDialect, defineHooks, placeholderDollar, jsonPostgres } = Kastor
   const users = table('users', { id: t.id(), email: t.string(255).unique() })
@@ -149,7 +149,7 @@ O build para tag script expõe o núcleo inteiro como a variável global `Kastor
 </script>
 ```
 
-Build como módulo ES: `https://cdn.jsdelivr.net/npm/kastor-orm@0.2.0/dist/kastor.browser.js`.
+Build como módulo ES: `https://cdn.jsdelivr.net/npm/kastor-orm@0.2.1/dist/kastor.browser.js`.
 
 ## Bancos de dados suportados
 
@@ -185,7 +185,7 @@ export const posts = table('posts', {
   price: t.decimal(10, 2).default('0.00'),
   publishedAt: t.datetime().map('published_at').nullable(),
 }, {
-  indexes: (p) => [uniqueIndex(p.siteId, p.slug), index(p.publishedAt)],
+  indexes: (p) => [uniqueIndex(p.siteId, p.slug), index(p.publishedAt).desc()],
 })
 
 type Post = InferSelect<typeof posts>     // what queries return
@@ -203,7 +203,7 @@ type NewPost = InferInsert<typeof posts>  // what create accepts
 | `t.bigint()` | `bigint` | `t.enum(['a', 'b'])` | `'a' \| 'b'` |
 | `t.float()` | `number` | `t.decimal(p, s)` | `string` (exato) |
 
-Modificadores: `.nullable()`, `.default(value)`, `.defaultNow()`, `.defaultRandom()`, `.defaultSql('...')`, `.unique()`, `.primaryKey()`, `.references(() => other.col, { onDelete, onUpdate })`, `.map('db_column')`, `.nativeType('varchar(64)')`. Opções de tabela: `indexes`, `primaryKey` (chaves compostas) e `softDelete: 'deletedAt'`.
+Modificadores: `.nullable()`, `.default(value)`, `.defaultNow()`, `.defaultRandom()`, `.defaultSql('...')`, `.unique()`, `.primaryKey()`, `.references(() => other.col, { onDelete, onUpdate })`, `.map('db_column')`, `.nativeType('varchar(64)')`. Opções de tabela: `indexes`, `primaryKey` (chaves compostas) e `softDelete: 'deletedAt'`. Os builders de índice aceitam `.unique()`, `.name('...')` e `.desc()` (todas as colunas) ou `.desc(p.col)` (algumas colunas) para ordem decrescente.
 
 As relações são declaradas junto do client, então as tabelas nunca importam umas às outras em ciclo: `one(target, { fields, references })`, `many(target)` e `many(target, { through: joinTable })` para muitos para muitos.
 
@@ -230,6 +230,8 @@ const page = await db.posts.findMany({
 ```
 
 Filtros: `equals`, `not`, `in`, `notIn`, `lt`, `lte`, `gt`, `gte`, `contains`, `startsWith`, `endsWith`, `mode: 'insensitive'`, `AND`, `OR`, `NOT`, filtros de relação `some`, `every`, `none`, `is`, `isNot`, e verificações de nulo. As consultas são preguiçosas: nada executa até você usar `await`, e `query.toSQL()` retorna os comandos sem executá-los.
+
+No SQLite, `mode: 'insensitive'` usa o `LOWER()` do SQLite, que só converte letras ASCII (`É` e `é` não coincidem). Passe `sqlite(db, { unicodeCase: true })` com better-sqlite3 ou node:sqlite (Node 22.13 e mais novo) para substituir `LOWER()` e `UPPER()` nessa conexão por versões que entendem Unicode. No libSQL, no D1 e no bun:sqlite, mantenha uma cópia da coluna em minúsculas (gravada com `toLowerCase()`) e filtre por ela.
 
 ## Escritas e transações
 
@@ -344,6 +346,9 @@ O import mantém os nomes dos models, então a maioria das chamadas do Prisma Cl
 ```ts
 // Antes: prisma.post.findMany({ where: { published: true }, include: { author: true }, take: 20 })
 const posts = await db.post.findMany({ where: { published: true }, include: { author: true }, take: 20 })
+
+// Antes: prisma.$queryRaw`select count(*) from "Post"`
+const [row] = await db.$sql<{ n: number }>`select count(*)::int as n from "Post"`
 ```
 
 Vindo de outro ORM ou de outra linguagem, `npx kastor db pull` gera o schema TypeScript a partir do banco e `npx kastor migrate baseline --name init` adota o banco. Guias passo a passo com tabelas de equivalência e cuidados:
@@ -393,6 +398,14 @@ app.get('/posts', async (c) => {
   const db = kastor({ adapter: d1(c.env.DB), schema, relations })
   return c.json(await db.posts.findMany({ where: { published: true }, take: 20 }))
 })
+```
+
+**NestJS**: registre o client como provider em um módulo global e injete-o.
+
+```ts
+@Global()
+@Module({ providers: [{ provide: KASTOR, useFactory: () => createDb(process.env.DATABASE_URL!) }], exports: [KASTOR] })
+export class DbModule {}
 ```
 
 Cada guia (em inglês) cobre a estrutura do projeto, o reaproveitamento de conexões em hot reload e serverless, as variáveis de ambiente e as migrações no CI e no deploy:
