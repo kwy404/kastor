@@ -6,6 +6,23 @@ All notable changes to kastor are documented in this file. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-04
+
+### Fixed
+
+- `createManyAndReturn` returns rows in the order they were passed, also when rows that set different columns are written in separate statements.
+- `findPage` and cursor paging no longer skip or repeat rows when the sort column has NULLs. NULLs sort where each database puts them (last ascending on PostgreSQL, CockroachDB and Oracle, first elsewhere) and the cursor follows the same rule.
+- Validation errors say an invalid `Date` is invalid instead of calling it a Date.
+- `kastor studio` names the configured port when it is already taken, instead of a raw `EADDRINUSE`.
+
+### Changed
+
+- CI runs on the current majors of `actions/checkout` and `actions/setup-node` (v7) and tests Node 18, 20, 22 and 24.
+- New website: the timber yard printed in linocut (birch paper, walnut ink, ember and river teal) with a light and dark theme that both survive forced dark browsers, home pages in English, Portuguese, Spanish and Japanese, a hero where every stamped log end opens the columns of its table, a database picker that re-brands the crate, and the migration history as growth rings on an end grain slice. Every picker and switch is a custom accessible control. New Open Graph and social preview images. Built with Monsoon, Voodoo.js 1.1.1 and glyphfox.
+- The playground compiles with the real package version and its messages follow the page language.
+- README: supported Node versions and a note on how the website is built; the Portuguese README follows.
+- Removed the working notes from the repository root.
+
 ## [0.2.0] - 2026-10-17
 
 ### Added
@@ -52,7 +69,8 @@ Published on npm as `kastor-orm` (`npm i kastor-orm`, imports from `kastor-orm` 
 - Browser builds of the core: `dist/kastor.browser.js` (ESM) and `dist/kastor.js` (global `Kastor`).
 - Docs site with a live playground, 14 guides in English and 4 in Portuguese, and Kas the beaver.
 
-[Unreleased]: https://github.com/kwy404/kastor/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/kwy404/kastor/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/kwy404/kastor/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/kwy404/kastor/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/kwy404/kastor/releases/tag/v0.1.1
 [0.1.0]: https://github.com/kwy404/kastor/releases/tag/v0.1.0
