@@ -6,6 +6,27 @@ All notable changes to kastor are documented in this file. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-04
+
+### Added
+
+- Index builders take `.desc()`: `index(p.publishedAt).desc()` sorts every column of the index descending, `index(e.at, e.id).desc(e.at)` only the ones named. The DDL writes `DESC` on every SQL database and `-1` on MongoDB, a change of sort order shows up in the diff, and `db pull` reads it back. Indexes without `.desc()` produce the same SQL as before.
+- `sqlite(conn, { unicodeCase: true })` replaces SQLite's ASCII only `LOWER()` and `UPPER()` with Unicode aware versions on the connection, so `mode: 'insensitive'` matches `É` with `é`. It is opt in because it changes those two functions for every query on that connection. It works on better-sqlite3 and node:sqlite (Node 24 and later); bun:sqlite cannot register SQL functions and gets a clear error instead. The README documents the default behaviour and the option.
+- README in Spanish and Japanese. The four READMEs link to each other at the top.
+
+### Fixed
+
+- `db pull` lost the sort order of descending indexes, so pulling and pushing again turned them ascending.
+- `db pull` on Oracle skipped indexes on datetime columns, because Oracle stores them as `SYS_EXTRACT_UTC(column)`. They are read back as plain column indexes.
+- `db pull` turned a column declared with a precision and no scale, such as `DECIMAL(10)`, into `t.decimal()`, which is `decimal(10, 2)`. It now writes `t.decimal(10, 0)`.
+- `--rename a.b.c:x` silently dropped the last part of the name. Names with more than one dot, empty parts and a table renamed to a column are now refused with a message that shows the two valid forms.
+- `--port=` with no value was read as port 0, and `kastor studio --port 99999` failed with a raw `ERR_SOCKET_BAD_PORT`. Empty numbers are refused, and a port outside 0 to 65535, or not a whole number, prints which flag or config value is wrong and what to use. `--port 0` still means any free port.
+
+### Changed
+
+- The website guides in Portuguese no longer show English labels such as "Copy", the docs sidebar, breadcrumb, table and footer labels follow the page language, and English guide titles on other language pages are marked `lang="en"`. The site build now fails when a locale misses a string that English has, or when a page in another language shows an English interface string.
+- The CDN snippets in the README and the Deno guide pin `kastor-orm@0.2.1`.
+
 ## [0.2.1] - 2026-12-04
 
 ### Fixed
@@ -69,7 +90,8 @@ Published on npm as `kastor-orm` (`npm i kastor-orm`, imports from `kastor-orm` 
 - Browser builds of the core: `dist/kastor.browser.js` (ESM) and `dist/kastor.js` (global `Kastor`).
 - Docs site with a live playground, 14 guides in English and 4 in Portuguese, and Kas the beaver.
 
-[Unreleased]: https://github.com/kwy404/kastor/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/kwy404/kastor/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/kwy404/kastor/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/kwy404/kastor/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/kwy404/kastor/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/kwy404/kastor/releases/tag/v0.1.1
