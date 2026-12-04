@@ -7,6 +7,7 @@ import { GLYPHS } from './art/glyphs.mjs';
 import { DATABASES, sprite as brandSprite } from './art/icons.mjs';
 import { illustration } from './art/illustrations.mjs';
 import { kerf } from './art/linocut.mjs';
+import { assetQuery } from './asset-version.mjs';
 
 export const SITE = 'https://kwy404.github.io/kastor/';
 export const VERSION = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
@@ -95,7 +96,7 @@ export function head(p) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 ${THEME_SNIPPET}${p.kind === 'home' && short(p.lang) === 'en' ? `\n${LANG_REDIRECT}` : ''}
-<script src="${prefix}seasons.js"></script>
+<script src="${prefix}seasons.js${assetQuery()}"></script>
 <title>${esc(p.title)}</title>
 <meta name="description" content="${esc(p.description)}">
 ${p.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
@@ -124,9 +125,9 @@ ${alts}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}">
 <link rel="stylesheet" href="${MONSOON_CSS}">
-<link rel="stylesheet" href="${prefix}site.css">
+<link rel="stylesheet" href="${prefix}site.css${assetQuery()}">
 <script src="${VOODOO_JS}" data-manual defer></script>
-<script type="module" src="${prefix}site.js"></script>${ld}
+<script type="module" src="${prefix}site.js${assetQuery()}"></script>${ld}
 </head>`;
 }
 

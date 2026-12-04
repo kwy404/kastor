@@ -8,8 +8,8 @@
 //                 kastor source to infer the result type and report errors
 //   sql.js        SQLite compiled to WebAssembly, loaded on demand, to run the
 //                 query against seeded sample rows
-import * as K from './pg-kastor.js';
-import { PRESETS, SCHEMA, TUTORIAL as TUTORIAL_EN } from './pg-presets.js';
+import * as K from './pg-kastor.js?v=a8c3f15709';
+import { PRESETS, SCHEMA, TUTORIAL as TUTORIAL_EN } from './pg-presets.js?v=a8c3f15709';
 
 // Strings of the page language, written into the page by the site build
 // (a JSON script with id pg-i18n). English is the fallback.
@@ -557,7 +557,7 @@ export function mount(root) {
   let worker = null;
   let workerReady = false;
   try {
-    worker = new Worker(new URL('./pg-worker.js', import.meta.url));
+    worker = new Worker(new URL('./pg-worker.js?v=a8c3f15709', import.meta.url));
     worker.onmessage = (e) => {
       const m = e.data;
       if (m.kind === 'ready') {

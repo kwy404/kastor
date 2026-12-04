@@ -610,7 +610,7 @@ if (article && (bar || tocLinks.length)) {
 
 const pg = $('[data-playground]');
 if (pg) {
-  const start = () => import('./assets/pg-app.js').then((m) => m.mount(pg)).catch((err) => {
+  const start = () => import('./assets/pg-app.js?v=a8c3f15709').then((m) => m.mount(pg)).catch((err) => {
     const status = $('[data-status]', pg);
     if (status) status.textContent = 'The playground could not load';
     console.warn(err);

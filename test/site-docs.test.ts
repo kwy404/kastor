@@ -34,7 +34,8 @@ function target(page: { rel: string }, href: string): { file: string; hash: stri
     if (!href.startsWith(SITE)) return null;
     href = `/kastor/${href.slice(SITE.length)}`;
   }
-  const [path = '', hash = ''] = href.split('#');
+  const [rawPath = '', hash = ''] = href.split('#');
+  const path = rawPath.split('?')[0]!;
   let rel: string;
   if (path === '') rel = page.rel;
   else if (path.startsWith('/kastor/')) rel = path.slice('/kastor/'.length);
@@ -66,7 +67,7 @@ describe('docs site', () => {
     expect(home).toContain('data-db-switch');
     expect(home.match(/class="strip-db"/g)?.length).toBe(10);
     expect(byRel.get('frameworks.html')!.html).toContain('data-db-switch');
-    for (const p of pages) expect(p.html, p.rel).toMatch(/<script src="(\.\.\/|\/kastor\/)?seasons\.js"><\/script>/);
+    for (const p of pages) expect(p.html, p.rel).toMatch(/<script src="(\.\.\/|\/kastor\/)?seasons\.js\?v=[0-9a-f]{10}"><\/script>/);
     expect(existsSync(join(docs, 'seasons.js'))).toBe(true);
   });
 

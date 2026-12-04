@@ -19,6 +19,7 @@ import { checkLocales } from './site/i18n-check.mjs';
 import { apiBody, frameworksBody, guideBody, guideJsonLd, guideUrl, hubBody, hubJsonLd, migrateHubBody, migrateHubJsonLd, notFoundBody } from './site/pages.mjs';
 import { FRAMEWORKS } from './site/content/frameworks.mjs';
 import { bundlePlayground } from './site/bundle.mjs';
+import { assetVersion, setAssetVersion, stampImports } from './site/asset-version.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const docs = join(root, 'docs');
@@ -135,6 +136,16 @@ if (!args.has('--no-bundle')) {
   const result = await bundlePlayground(root);
   features = result.features || {};
   if (result.error) console.warn(`playground bundle skipped: ${result.error}`);
+}
+
+// Every page and module asks for its scripts and styles with ?v=<hash of their sources>.
+{
+  const v = assetVersion(docs);
+  setAssetVersion(v);
+  for (const rel of ['site.js', 'assets/pg-app.js']) {
+    const file = join(docs, rel);
+    writeFileSync(file, stampImports(readFileSync(file, 'utf8'), v));
+  }
 }
 await prepareHome();
 
