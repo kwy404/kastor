@@ -3,7 +3,7 @@
 import { DATABASES } from './art/icons.mjs';
 import { DB_INFO } from './content/databases.mjs';
 import { FRAMEWORKS } from './content/frameworks.mjs';
-import { AUTHOR_GH, AUTHOR_IN, SITE, UPDATED, dbSwitch, esc, icon, ui } from './layout.mjs';
+import { AUTHOR_GH, AUTHOR_IN, SITE, UPDATED, dbSwitch, esc, icon, strings, ui } from './layout.mjs';
 
 const UPDATED_LABEL = { en: 'October 13, 2026', 'pt-BR': '13 de outubro de 2026' };
 const T = {
@@ -11,11 +11,11 @@ const T = {
   'pt-BR': { home: 'kastor', guides: 'Guias', by: 'Por', updated: 'Atualizado em', toc: 'Nesta p&aacute;gina', faq: 'Perguntas frequentes', related: 'Guias relacionados', cta: 'Teste no playground', ctaText: 'Edite um schema e uma consulta e veja o tipo inferido e o SQL de cada banco, direto no navegador.', open: 'Abrir o playground', guide: 'GUIA', hubHref: './', other: 'Read in English' },
 };
 
-export function crumbs(items) {
+export function crumbs(items, lang = 'en') {
   const lis = items
     .map(([label, href], i) => (i === items.length - 1 ? `<li><span aria-current="page">${label}</span></li>` : `<li><a href="${href}">${label}</a></li>`))
     .join('');
-  return `<nav class="crumbs" aria-label="Breadcrumb"><ol class="breadcrumbs">${lis}</ol></nav>`;
+  return `<nav class="crumbs" aria-label="${strings(lang).docs.breadcrumb}"><ol class="breadcrumbs">${lis}</ol></nav>`;
 }
 
 /** The middle breadcrumb of a guide: its section hub. */
@@ -37,13 +37,13 @@ export function guideBody(guide, all, index) {
   const up = pt ? '../' : '';
   const sections = [...guide.body.matchAll(/<section id="([^"]+)"><h2>([\s\S]*?)<\/h2>/g)].map((m) => [m[1], m[2]]);
   let body = guide.body.replace(/<section id="([^"]+)"><h2>([\s\S]*?)<\/h2>/g, (_, id, h) => `<section id="${id}" class="chapter"><h2><a href="#${id}" class="anchor" aria-hidden="true" tabindex="-1">#</a>${h}</h2>`);
-  body = body.replace(/<div class="callout"><p>([\s\S]*?)<\/p><\/div>/g, `<div class="note-box"><p class="note-title">${ui('info')}${pt ? 'Nota' : 'Note'}</p><p>$1</p></div>`);
+  body = body.replace(/<div class="callout"><p>([\s\S]*?)<\/p><\/div>/g, `<div class="note-box"><p class="note-title">${ui('info')}${strings(meta.lang).docs.note}</p><p>$1</p></div>`);
   // Links to sections of the home page written as bare anchors (body, lead and FAQ).
   const homeLinks = (html) => html.replace(/href="#(playground|databases|features|studio|start|compare)"/g, `href="${pt ? '../' : './'}#$1"`);
   body = homeLinks(body);
   meta.lead = homeLinks(meta.lead);
   for (const f of meta.faq) f.a = homeLinks(f.a);
-  body = body.replace(/<table class="spec">/g, '<div class="k-table" tabindex="0" role="region" aria-label="Table"><table class="spec">').replace(/<\/table>/g, '</table></div>');
+  body = body.replace(/<table class="spec">/g, `<div class="k-table" tabindex="0" role="region" aria-label="${strings(meta.lang).docs.table}"><table class="spec">`).replace(/<\/table>/g, '</table></div>');
   const toc = [...sections, ['faq', t.faq], ['related', t.related]].map(([id, h], i) => `<li><a href="#${id}"><span>${String(i + 1).padStart(2, '0')}</span>${h.replace(/<[^>]+>/g, '')}</a></li>`).join('');
   const faq = meta.faq
     .map((f, i) => `<details class="collapse q"${i === 0 ? ' open' : ''}><summary class="collapse-title"><span class="q-no">Q${i + 1}</span>${f.q}</summary><div class="collapse-content"><p>${f.a}</p></div></details>`)
@@ -60,7 +60,7 @@ export function guideBody(guide, all, index) {
   const no = String(index + 1).padStart(2, '0');
   return `<div class="read-progress" aria-hidden="true"></div>
 <div class="wrap">
-  ${crumbs([[t.home, pt ? '../' : './'], [sectionOf(meta).name, pt ? t.hubHref : sectionOf(meta).href], [esc(meta.crumb), '']])}
+  ${crumbs([[t.home, pt ? '../' : './'], [sectionOf(meta).name, pt ? t.hubHref : sectionOf(meta).href], [esc(meta.crumb), '']], meta.lang)}
   <header class="g-cover drawing">
     <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
     <div class="g-cover-text">
@@ -169,7 +169,7 @@ export function hubBody(guides, lang) {
   return `<section class="hub-hero">
   <div class="wrap hub-in">
     <div>
-      ${crumbs([['kastor', pt ? '../' : './'], [t.guides, '']])}
+      ${crumbs([['kastor', pt ? '../' : './'], [t.guides, '']], pt ? 'pt-BR' : 'en')}
       <p class="sheet-label"><span class="sheet-no">${pt ? 'ÍNDICE' : 'INDEX'}</span><span>${pt ? 'Guias' : 'Guides'}</span></p>
       <h1>${pt ? 'Guias do kastor em português' : 'kastor guides'}</h1>
       <p class="lead">${pt ? 'Consultas N+1, migrações e como trazer um projeto do Prisma ou do Laravel para o kastor.' : 'A few longer reads on problems every data layer meets: N+1 queries, migrations, seed data and running on more than one database.'}</p>

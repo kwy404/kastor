@@ -443,5 +443,42 @@
     "workers": "D1、またはプーラー経由の Postgres",
     "electron": "メインプロセスの SQLite、型付き IPC",
     "lambda": "ウォーム状態の呼び出し間で再利用"
-  }
+  },
+  "docs": {
+    "aside": "ドキュメント",
+    "nav": "ドキュメント",
+    "menu": "ドキュメントのメニュー",
+    "overview": "概要",
+    "intro": "はじめに",
+    "playground": "プレイグラウンド",
+    "start": "はじめる",
+    "api": "API リファレンス",
+    "frameworks": "フレームワークの概要",
+    "migrateTo": "kastor へ移行する",
+    "all": "すべてのガイド",
+    "guides": "ガイド",
+    "migrate": "移行",
+    "fw": "フレームワーク",
+    "breadcrumb": "パンくずリスト",
+    "table": "表",
+    "note": "メモ"
+  },
+  "author": {
+    "github": "GitHub の Alexandre Kohler",
+    "linkedin": "LinkedIn の Alexandre Kohler"
+  },
+  "more": [
+    "ビルド不要のユーティリティファースト CSS",
+    "素の HTML のためのリアクティブ属性",
+    "動き、変形し、融合するアイコン",
+    "あらゆる JavaScript ライブラリのバグを見つける",
+    "Vue 2 から Vue 3 への移行",
+    "書記素を理解する文字列ユーティリティ",
+    "地域ごとの書式の数値を読み取る",
+    "テスト用のエッジケース入力",
+    "トラッカーを先にブロックする Cookie 同意",
+    "どんなサイトもインストールできる PWA に",
+    "正確な修正方法つきのアクセシビリティチェック",
+    "ブラウザで自分だけのフォントを作る"
+  ]
 }

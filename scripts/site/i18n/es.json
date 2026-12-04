@@ -443,5 +443,42 @@
     "workers": "D1, o Postgres mediante un pooler",
     "electron": "SQLite en el proceso principal, IPC tipado",
     "lambda": "reutiliza entre invocaciones en caliente"
-  }
+  },
+  "docs": {
+    "aside": "Documentación",
+    "nav": "Documentación",
+    "menu": "Menú de la documentación",
+    "overview": "Resumen",
+    "intro": "Introducción",
+    "playground": "Playground",
+    "start": "Empezar",
+    "api": "Referencia de la API",
+    "frameworks": "Resumen de frameworks",
+    "migrateTo": "Migrar a kastor",
+    "all": "Todas las guías",
+    "guides": "Guías",
+    "migrate": "Migrar",
+    "fw": "Frameworks",
+    "breadcrumb": "Ruta de navegación",
+    "table": "Tabla",
+    "note": "Nota"
+  },
+  "author": {
+    "github": "Alexandre Kohler en GitHub",
+    "linkedin": "Alexandre Kohler en LinkedIn"
+  },
+  "more": [
+    "CSS utilitario sin paso de build",
+    "Atributos reactivos para HTML simple",
+    "Iconos que se mueven, cambian de forma y se fusionan",
+    "Encuentra bugs en cualquier biblioteca JavaScript",
+    "Migración de Vue 2 a Vue 3",
+    "Utilidades de texto que entienden grafemas",
+    "Lee números con formato regional",
+    "Entradas de casos límite para pruebas",
+    "Consentimiento de cookies que bloquea los rastreadores primero",
+    "Convierte cualquier sitio en una PWA instalable",
+    "Revisiones de accesibilidad con la corrección exacta",
+    "Crea tu propia fuente en el navegador"
+  ]
 }

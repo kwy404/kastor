@@ -185,7 +185,7 @@ const next = await db.notes.findPage({ first: 20, orderBy: { id: 'desc' }, after
     icon: 'seed',
     title: 'Seeds and test factories',
     text: 'A typed seed file for every environment, and factories that build valid, unique rows for tests in one line each.',
-    file: 'src/db/seed.ts and factories',
+    file: 'src/db/seed.ts',
     code: `import { defineSeed, factory } from 'kastor-orm'
 import { db as client, type Db } from './index'
 

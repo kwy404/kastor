@@ -15,6 +15,7 @@ import { writeAssets } from './site/assets.mjs';
 import { API } from './site/content/api.mjs';
 import { FAQ, fileBadge, homeBody, homeJsonLd, prepareHome } from './site/home.mjs';
 import { LANGS, SITE, UPDATED, esc, homePath, page, strings } from './site/layout.mjs';
+import { checkLocales } from './site/i18n-check.mjs';
 import { apiBody, frameworksBody, guideBody, guideJsonLd, guideUrl, hubBody, hubJsonLd, migrateHubBody, migrateHubJsonLd, notFoundBody } from './site/pages.mjs';
 import { FRAMEWORKS } from './site/content/frameworks.mjs';
 import { bundlePlayground } from './site/bundle.mjs';
@@ -57,10 +58,10 @@ export function frame(code, opts = {}) {
 
 const unescape = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 
-function renderBlocks(body) {
+function renderBlocks(body, copy) {
   return body.replace(/<pre data-kind="(\w+)"([^>]*)>\n([\s\S]*?)\n<\/pre>/g, (_, kind, attrs, code) => {
     const attr = (name) => (new RegExp(`data-${name}="([^"]*)"`).exec(attrs) || [])[1];
-    return frame(unescape(code), { kind, lang: attr('lang') || 'text', title: attr('title') });
+    return frame(unescape(code), { kind, lang: attr('lang') || 'text', title: attr('title'), copy });
   });
 }
 
@@ -253,7 +254,7 @@ for (const lang of ['en', 'pt-BR']) {
         jsonld: guideJsonLd(g.meta),
         alternates: alternatesFor(g.meta),
       },
-      guideBody({ ...g, body: renderBlocks(g.body) }, guides, i),
+      guideBody({ ...g, body: renderBlocks(g.body, strings(g.meta.lang).chrome.copy) }, guides, i),
       guides,
     );
   });
@@ -301,6 +302,16 @@ ${urls
 `;
 out['robots.txt'] = `User-agent: *\nAllow: /\nDisallow: /404.html\n\nSitemap: ${SITE}sitemap.xml\n`;
 out['.nojekyll'] = '';
+
+const localeProblems = checkLocales(Object.fromEntries(LANGS.map((l) => [l, strings(l)])), out, (rel) => {
+  const top = rel.split('/')[0];
+  return top === 'pt-br' ? 'pt' : LANGS.includes(top) ? top : null;
+});
+if (localeProblems.length) {
+  console.error(`site: ${localeProblems.length} missing translations`);
+  for (const p of localeProblems.slice(0, 40)) console.error(`  ${p}`);
+  process.exit(1);
+}
 
 for (const [rel, text] of Object.entries(out)) {
   const file = join(docs, rel);

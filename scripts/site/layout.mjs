@@ -231,7 +231,7 @@ export function searchDialog(p) {
       <a v-for="(r, i) in hits(q, S.ready)" :key="r.url" :href="r.href" class="command-palette-item" role="option" :aria-selected="i === sel ? 'true' : 'false'" @mouseenter="sel = i"><span class="hit-kind" v-text="r.kind"></span><span class="hit-text"><span class="hit-title" v-text="r.title"></span><span class="hit-sub" v-text="r.sub"></span></span>${ui('chevron', 'ic hit-go')}</a>
       <div class="command-palette-empty search-empty" v-if="q && !hits(q, S.ready).length"><img src="${prefix}assets/mascot-head.svg" class="brand-light" width="64" height="64" alt="" loading="lazy" data-season-art="mascot-head"><img src="${prefix}assets/mascot-head-dark.svg" class="brand-dark" width="64" height="64" alt="" loading="lazy" data-season-art="mascot-head-dark"><p>${t.searchEmpty}</p><p class="search-empty-sub">${t.searchEmptySub}</p></div>
     </div>
-    <div class="command-palette-footer"><span><kbd class="kbd kbd-xs">Enter</kbd> ${t.searchOpen}</span><span><kbd class="kbd kbd-xs">Up</kbd> <kbd class="kbd kbd-xs">Down</kbd> ${t.searchMove}</span><span><kbd class="kbd kbd-xs">Esc</kbd> ${t.searchClose}</span></div>
+    <div class="command-palette-footer"><span><kbd class="kbd kbd-xs">Enter</kbd> ${t.searchOpen}</span><span><kbd class="kbd kbd-xs">&uarr;</kbd> <kbd class="kbd kbd-xs">&darr;</kbd> ${t.searchMove}</span><span><kbd class="kbd kbd-xs">Esc</kbd> ${t.searchClose}</span></div>
   </div>
   <form method="dialog" class="modal-backdrop"><button aria-label="${t.searchCloseButton}">${t.searchClose}</button></form>
 </dialog>`;
@@ -247,11 +247,13 @@ export function footer(guides, p) {
   const t = strings(p.lang);
   const f = t.foot;
   const en = guides.filter((x) => x.meta.lang === 'en');
-  const list = (items) => items.map((x) => `<li><a href="${prefix}${guideHref(x.meta)}">${esc(x.meta.crumb)}</a></li>`).join('');
+  // English guide titles on a page in another language are marked as English.
+  const enAttr = p.lang && p.lang !== 'en' ? ' lang="en" hreflang="en"' : '';
+  const list = (items) => items.map((x) => `<li><a href="${prefix}${guideHref(x.meta)}"${enAttr}>${esc(x.meta.crumb)}</a></li>`).join('');
   const notes = list(en.filter((x) => !x.meta.section).slice(0, 7));
   const migrate = list(en.filter((x) => x.meta.section === 'migrate').slice(0, 6));
   const fws = list(en.filter((x) => x.meta.section === 'frameworks').slice(0, 7));
-  const more = MORE.map(([n, u, d]) => `<li><a href="${u}">${n}</a><small>${d}</small></li>`).join('');
+  const more = MORE.map(([n, u], i) => `<li><a href="${u}">${n}</a><small>${t.more[i]}</small></li>`).join('');
   const L = f.links;
   return `<footer class="site-foot">
   ${kerf()}
@@ -274,7 +276,7 @@ export function footer(guides, p) {
       </div>
     </div>
     <div class="foot-bottom">
-      <p>${f.madeBy} <a href="${AUTHOR_GH}" rel="me noopener">Alexandre Kohler</a><a href="${AUTHOR_GH}" class="foot-ic" rel="me noopener" aria-label="Alexandre Kohler on GitHub">${ui('github')}</a><a href="${AUTHOR_IN}" class="foot-ic" rel="me noopener" aria-label="Alexandre Kohler on LinkedIn">${ui('linkedin')}</a></p>
+      <p>${f.madeBy} <a href="${AUTHOR_GH}" rel="me noopener">Alexandre Kohler</a><a href="${AUTHOR_GH}" class="foot-ic" rel="me noopener" aria-label="${t.author.github}">${ui('github')}</a><a href="${AUTHOR_IN}" class="foot-ic" rel="me noopener" aria-label="${t.author.linkedin}">${ui('linkedin')}</a></p>
       <p>${f.builtWith}</p>
     </div>
   </div>
@@ -288,45 +290,47 @@ export function footer(guides, p) {
 // ---------- Docs layout ----------
 
 const DOCS_OVERVIEW = [
-  ['Introduction', './', ''],
-  ['Playground', './#playground', ''],
-  ['Get started', './#start', ''],
-  ['API reference', 'api.html', 'api.html'],
-  ['Frameworks overview', 'frameworks.html', 'frameworks.html'],
-  ['Migrate to kastor', 'migrate-to-kastor.html', 'migrate-to-kastor.html'],
-  ['All guides', 'guides.html', 'guides.html'],
+  ['intro', './', ''],
+  ['playground', './#playground', ''],
+  ['start', './#start', ''],
+  ['api', 'api.html', 'api.html'],
+  ['frameworks', 'frameworks.html', 'frameworks.html'],
+  ['migrateTo', 'migrate-to-kastor.html', 'migrate-to-kastor.html'],
+  ['all', 'guides.html', 'guides.html'],
 ];
 
 /** The left sidebar of docs pages: overview, then every guide by section. */
 function docsNav(guides, p) {
   const prefix = p.depth ? '../'.repeat(p.depth) : '';
   const here = p.path || '';
-  const link = (label, href, path) => `<li><a href="${href}"${path && path === here ? ' aria-current="page"' : ''}>${label}</a></li>`;
-  const overview = DOCS_OVERVIEW.map(([label, href, path]) => link(label, href.startsWith('./') ? (prefix || './') + href.slice(2) : prefix + href, path)).join('');
+  const d = strings(p.lang).docs;
+  const link = (label, href, path, attrs = '') => `<li><a href="${href}"${path && path === here ? ' aria-current="page"' : ''}${attrs}>${label}</a></li>`;
+  const overview = DOCS_OVERVIEW.map(([key, href, path]) => link(d[key], href.startsWith('./') ? (prefix || './') + href.slice(2) : prefix + href, path)).join('');
   const en = guides.filter((g) => g.meta.lang === 'en');
   const pt = guides.filter((g) => g.meta.lang === 'pt-BR');
   const groups = [
-    ['Guides', en.filter((g) => !g.meta.section)],
-    ['Migrate', en.filter((g) => g.meta.section === 'migrate')],
-    ['Frameworks', en.filter((g) => g.meta.section === 'frameworks')],
+    [d.guides, en.filter((g) => !g.meta.section)],
+    [d.migrate, en.filter((g) => g.meta.section === 'migrate')],
+    [d.fw, en.filter((g) => g.meta.section === 'frameworks')],
     ['Em portugu&ecirc;s', pt],
   ];
   const group = ([title, items]) => {
     if (!items.length) return '';
     const open = items.some((g) => guideHref(g.meta) === here);
-    const lis = items.map((g) => link(esc(g.meta.crumb), prefix + guideHref(g.meta), guideHref(g.meta))).join('');
+    const lis = items.map((g) => link(esc(g.meta.crumb), prefix + guideHref(g.meta), guideHref(g.meta), g.meta.lang !== p.lang ? ` lang="${g.meta.lang}" hreflang="${g.meta.lang}"` : '')).join('');
     return `<details class="dn-group"${open ? ' open' : ''}><summary>${title}<span class="dn-count">${items.length}</span>${ui('chevron', 'ic dn-chev')}</summary><ul>${lis}</ul></details>`;
   };
-  return `<p class="dn-title">Overview</p><ul class="dn-list">${overview}</ul>${groups.map(group).join('')}`;
+  return `<p class="dn-title">${d.overview}</p><ul class="dn-list">${overview}</ul>${groups.map(group).join('')}`;
 }
 
 function docsShell(body, guides, p) {
+  const d = strings(p.lang).docs;
   return `<div class="docs" v-data="{ side: false }" @keydown.escape="side = false">
-  <aside id="docs-side" class="docs-side" :class="{ 'is-open': side }" aria-label="Documentation">
-    <nav class="docs-nav" aria-label="Docs">${docsNav(guides, p)}</nav>
+  <aside id="docs-side" class="docs-side" :class="{ 'is-open': side }" aria-label="${d.aside}">
+    <nav class="docs-nav" aria-label="${d.nav}">${docsNav(guides, p)}</nav>
   </aside>
   <div class="docs-main">
-    <button type="button" class="docs-menu" @click="side = !side" aria-controls="docs-side" :aria-expanded="side ? 'true' : 'false'" aria-expanded="false">${ui('sidebar')}<span>${p.lang === 'pt-BR' ? 'Menu da documenta&ccedil;&atilde;o' : 'Docs menu'}</span></button>
+    <button type="button" class="docs-menu" @click="side = !side" aria-controls="docs-side" :aria-expanded="side ? 'true' : 'false'" aria-expanded="false">${ui('sidebar')}<span>${d.menu}</span></button>
 ${body}
   </div>
 </div>`;
