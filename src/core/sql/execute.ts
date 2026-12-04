@@ -329,30 +329,34 @@ function insertIfAbsent(c: SqlCompiler, tbl: TableIR, cols: string[], row: Recor
 
 async function createMany(c: SqlCompiler, exec: Executor, query: CreateManyQueryIR): Promise<{ count: number } | Row[]> {
   const tbl = c.table(query.table);
-  const groups = new Map<string, { cols: string[]; rows: Record<string, unknown>[] }>();
-  for (const row of query.data) {
+  const groups = new Map<string, { cols: string[]; rows: Record<string, unknown>[]; at: number[] }>();
+  query.data.forEach((row, index) => {
     const cols = definedColumns(row);
-    const sig = cols.join('\u0001');
+    const sig = cols.join('');
     let g = groups.get(sig);
-    if (!g) groups.set(sig, (g = { cols, rows: [] }));
+    if (!g) groups.set(sig, (g = { cols, rows: [], at: [] }));
     g.rows.push(row);
-  }
+    g.at.push(index);
+  });
   const returning = query.returning;
-  const out: Row[] = [];
+  // Rows are inserted per group of columns; each result keeps the position of its input row.
+  const placed: { at: number; row: Row }[] = [];
+  const out = { push: (row: Row, at: number): void => void placed.push({ at, row }) };
   let count = 0;
   const nativeSkip = c.hooks.upsert === 'onConflict' ? 'onConflict' : c.hooks.upsert === 'onDuplicateKey' ? 'ignore' : null;
 
-  for (const { cols, rows } of groups.values()) {
+  for (const { cols, rows, at } of groups.values()) {
     const perRow = cols.length === 0 || !c.hooks.multiRowInsert || (query.skipDuplicates && !nativeSkip) || (returning && (c.hooks.returning === 'none' || c.hooks.returning === 'into'));
     if (perRow) {
-      for (const row of rows) {
+      for (const [k, row] of rows.entries()) {
+        const pos = at[k]!;
         if (query.skipDuplicates && !nativeSkip) {
           const stmt = insertIfAbsent(c, tbl, cols, row);
           if (stmt) {
             const res = await run(c, exec, stmt);
             const n = res.rowsAffected ?? 1;
             count += n;
-            if (returning && n > 0) out.push(await readBack(c, exec, tbl, row, returning));
+            if (returning && n > 0) out.push(await readBack(c, exec, tbl, row, returning), pos);
             continue;
           }
         }
@@ -362,7 +366,7 @@ async function createMany(c: SqlCompiler, exec: Executor, query: CreateManyQuery
             const clash = sets.length ? await selectRows(c, exec, tbl.name, pkSelect(sets[0]!), { kind: 'or', items: sets.map((set) => keyWhere(set, row)) }, 1) : [];
             if (clash.length > 0) continue;
           }
-          out.push(await create(c, exec, { kind: 'create', table: query.table, data: row, returning }));
+          out.push(await create(c, exec, { kind: 'create', table: query.table, data: row, returning }), pos);
           count++;
         } else {
           const res = await run(c, exec, c.compileInsert(query.table, cols, [row], query.skipDuplicates && nativeSkip ? { ignoreDuplicates: nativeSkip } : {}));
@@ -379,14 +383,16 @@ async function createMany(c: SqlCompiler, exec: Executor, query: CreateManyQuery
       if (returning) opts.returning = returning;
       const res = await run(c, exec, c.compileInsert(query.table, cols, chunk, opts));
       if (returning) {
-        for (const raw of res.rows) out.push(decodeColumns(c, raw, returning, tbl, 'row'));
+        // With skipped duplicates the rows no longer line up one to one with the chunk.
+        const aligned = res.rows.length === chunk.length;
+        res.rows.forEach((raw, k) => out.push(decodeColumns(c, raw, returning, tbl, 'row'), at[i + (aligned ? k : 0)]!));
         count += res.rows.length;
       } else {
         count += res.rowsAffected ?? chunk.length;
       }
     }
   }
-  return returning ? out : { count };
+  return returning ? placed.sort((a, b) => a.at - b.at).map((p) => p.row) : { count };
 }
 
 async function readBack(c: SqlCompiler, exec: Executor, tbl: TableIR, row: Record<string, unknown>, returning: SelectColumnIR[]): Promise<Row> {
