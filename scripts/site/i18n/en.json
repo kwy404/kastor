@@ -68,8 +68,8 @@
     "kasButton": "Say hi to Kas, the kastor beaver"
   },
   "hero": {
-    "stamp": "New in 0.2.1",
-    "stampText": "ten databases, one schema",
+    "stamp": "New in 0.2.2",
+    "stampText": "DESC indexes and decimal precision in db pull",
     "title": "The TypeScript ORM for <em class=\"kx-cut\">every database</em>.",
     "lead": "Write your schema in plain TypeScript and the types are there as you type. No generate step. One query API on SQL databases and MongoDB.",
     "tutorial": "Try the tutorial",

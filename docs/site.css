@@ -1098,7 +1098,7 @@ p code, li code, td code, dd code, .lead code, summary code, h3 code, figcaption
 .install-pill { height: 3rem; border-radius: 7px 10px 6px 9px; background: var(--card); }
 .hero-pill { border: 2px solid var(--edge); border-radius: 4px 6px 4px 5px; background: var(--card); box-shadow: 2px 2px 0 var(--ink-edge); color: var(--fg); font-weight: 550; }
 .hero-pill:hover { border-color: var(--edge); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink-edge); }
-.hp-new { background: var(--k-ember-t); color: #fff8ee; border-radius: 2px; font: 700 .7rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; padding: .32rem .45rem; }
+.hp-new { background: var(--k-ember-t); color: #fff8ee; border-radius: 2px; font: 700 .7rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; padding: .32rem .45rem; white-space: nowrap; flex: none; }
 :root[data-theme="dark"] .hp-new { background: var(--k-ember); color: #15110e; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hp-new { background: var(--k-ember); color: #15110e; } }
 

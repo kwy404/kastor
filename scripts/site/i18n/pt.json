@@ -68,8 +68,8 @@
     "kasButton": "Diga oi para a Kas, a castora do kastor"
   },
   "hero": {
-    "stamp": "Novo na 0.2.1",
-    "stampText": "dez bancos de dados, um schema",
+    "stamp": "Novo na 0.2.2",
+    "stampText": "índices DESC e precisão decimal no db pull",
     "title": "O ORM TypeScript para <em class=\"kx-cut\">todo banco de dados</em>.",
     "lead": "Escreva seu schema em TypeScript puro e os tipos aparecem enquanto você digita. Sem etapa de geração. Uma única API de consultas para bancos SQL e MongoDB.",
     "tutorial": "Fazer o tutorial",

@@ -68,8 +68,8 @@
     "kasButton": "kastor のビーバー、Kas にあいさつする"
   },
   "hero": {
-    "stamp": "0.2.1 の新機能",
-    "stampText": "10 種類のデータベース、ひとつのスキーマ",
+    "stamp": "0.2.2 の新機能",
+    "stampText": "db pull で DESC インデックスと decimal の精度を保持",
     "title": "<em class=\"kx-cut\">あらゆるデータベース</em>のための TypeScript ORM。",
     "lead": "スキーマを素の TypeScript で書けば、入力するそばから型が使えます。生成の手順は不要。SQL データベースと MongoDB を、ひとつのクエリ API で扱えます。",
     "tutorial": "チュートリアルを試す",
