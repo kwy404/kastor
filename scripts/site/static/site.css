@@ -144,7 +144,7 @@ p code, li code, td code, dd code, .lead code, summary code, h3 code, figcaption
 .search-label { min-width: 6.5rem; text-align: left; }
 .kbd { font-family: var(--font-mono); font-size: .68rem; font-weight: 500; border: 1px solid var(--line-2); border-bottom-width: 1px; background: var(--card); color: var(--fg-3); border-radius: 5px; box-shadow: none; padding: .1rem .35rem; }
 .theme-btn .ic { display: none; }
-.theme-btn[data-voodoo-theme-mode="system"] .ti-system, .theme-btn[data-voodoo-theme-mode="light"] .ti-light, .theme-btn[data-voodoo-theme-mode="dark"] .ti-dark, .theme-btn:not([data-voodoo-theme-mode]) .ti-system { display: block; }
+.theme-btn[data-voodoo-theme="light"] .ti-light, .theme-btn[data-voodoo-theme="dark"] .ti-dark, .theme-btn:not([data-voodoo-theme]) .ti-light { display: block; }
 .top-cta { margin-left: .2rem; --btn-bg: var(--fg); --btn-fg: var(--bg); --btn-border: var(--fg); --btn-hover: color-mix(in oklab, var(--fg) 86%, var(--bg)); --btn-shadow: none; }
 .nav-btn { display: none; }
 @media (max-width: 1180px) {
