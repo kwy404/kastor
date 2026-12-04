@@ -23,7 +23,14 @@ export async function studio(ctx: CliContext): Promise<number> {
   const project = await openProject(ctx);
   header(ctx, 'studio', project);
   const { ui } = ctx;
-  const wantedPort = opt.num(ctx, 'port') ?? project.loaded.config.studio?.port;
+  const flagPort = opt.num(ctx, 'port');
+  const wantedPort = flagPort ?? project.loaded.config.studio?.port;
+  if (wantedPort !== undefined && !(Number.isInteger(wantedPort) && wantedPort >= 0 && wantedPort <= 65535)) {
+    await project.close().catch(() => undefined);
+    const from = flagPort !== undefined ? '--port' : 'studio.port in kastor.config.ts';
+    ui.error(`${from} is ${wantedPort}, which is not a port.`, 'Use a whole number from 1 to 65535, for example --port 4000, or 0 for any free port.');
+    return 1;
+  }
   let server;
   try {
     server = await ui.task('Reading the database', () =>

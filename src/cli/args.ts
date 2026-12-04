@@ -178,7 +178,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
       throw new ArgsError(`Option --${name} needs a value.`, spec.value ? `Example: --${name} <${spec.value}>` : undefined);
     }
     if (spec.type === 'number') {
-      const n = Number(value);
+      const n = value.trim() === '' ? NaN : Number(value);
       if (!Number.isFinite(n)) throw new ArgsError(`Option --${name} needs a number (got "${value}").`);
       options[name] = n;
     } else if (spec.type === 'list') {
@@ -294,11 +294,16 @@ export interface RenameFlag {
 }
 
 export function parseRenameFlags(values: string[]): RenameFlag[] {
+  const hint = 'Use --rename users:accounts for a table or --rename users.name:fullName for a column.';
   return values.map((v) => {
     const m = /^([^:]+):([^:]+)$/.exec(v);
-    if (!m) throw new ArgsError(`Invalid --rename "${v}".`, 'Use --rename users:accounts for a table or --rename users.name:fullName for a column.');
+    if (!m) throw new ArgsError(`Invalid --rename "${v}".`, hint);
     const from = m[1]!.trim();
     let to = m[2]!.trim();
+    const parts = (s: string): string[] => s.split('.').map((p) => p.trim());
+    if (parts(from).length > 2 || parts(to).length > 2) throw new ArgsError(`Invalid --rename "${v}": a name has at most one dot, table.column.`, hint);
+    if ([...parts(from), ...parts(to)].some((p) => !p)) throw new ArgsError(`Invalid --rename "${v}": a name part is empty.`, hint);
+    if (!from.includes('.') && to.includes('.')) throw new ArgsError(`Invalid --rename "${v}": a table rename takes a table name on both sides.`, hint);
     if (from.includes('.')) {
       const [table, col] = from.split('.', 2) as [string, string];
       if (to.includes('.')) {
