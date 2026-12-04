@@ -48,6 +48,7 @@ The name comes from *castor*, Latin for beaver. Beavers build strong structures 
 - [API reference](#api-reference)
 - [FAQ](#faq)
 - [Comparison](#comparison)
+- [The website](#the-website)
 - [More from kwy404](#more-from-kwy404)
 - [Author](#author)
 - [License](#license)
@@ -67,6 +68,8 @@ npx kastor-orm init
 ```
 
 The wizard asks for your database, writes `kastor.config.ts`, a sample schema, a seed and `.env`, installs the packages, then creates the tables and runs a first query. Pick SQLite to need no server at all. Without a terminal, pass the answers as flags: `npx kastor-orm init --db postgres --yes`.
+
+kastor runs on Node.js 18.18 or newer (CI tests 18, 20, 22 and 24), Bun, Deno and Cloudflare Workers.
 
 The npm package is `kastor-orm`; the project and the CLI are called kastor. Run `npx kastor-orm init` before the package is installed; once it is, the same CLI also answers to the short name, as in `npx kastor migrate dev`.
 
@@ -479,10 +482,15 @@ ORMs make different trade-offs, so this compares approaches rather than products
 | Same API on SQL and MongoDB | Yes | Varies | Usually SQL only | Varies |
 | Runtime dependencies | Zero (bring your driver) | Varies | Small | Several |
 
+## The website
+
+The [website](https://kwy404.github.io/kastor/) is generated from `scripts/build-site.mjs` into `docs/`. Built with Monsoon, Voodoo.js and glyphfox: [Monsoon](https://kwy404.github.io/monsoon/) for the CSS base, [Voodoo.js](https://kwy404.github.io/Voodoo.js/) for the interactive parts and [glyphfox](https://kwy404.github.io/glyphfox/) for the icons. It comes in English, Portuguese, Spanish and Japanese.
+
 ## More from kwy404
 
 - [Monsoon](https://kwy404.github.io/monsoon/): utility-first CSS with no build step
 - [Voodoo.js](https://kwy404.github.io/Voodoo.js/): reactive attributes for plain HTML
+- [glyphfox](https://kwy404.github.io/glyphfox/): icons that move, morph and fuse
 - [breakhound](https://kwy404.github.io/breakhound/): find bugs in any JavaScript library automatically
 - [vueleap](https://kwy404.github.io/vueleap/): Vue 2 to Vue 3 migration
 - [graphemely](https://kwy404.github.io/graphemely/): grapheme aware string utilities

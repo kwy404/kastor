@@ -48,6 +48,7 @@ O nome vem de *castor*, palavra latina para o animal de mesmo nome. Castores con
 - [Referência da API](#referência-da-api)
 - [Perguntas frequentes](#perguntas-frequentes)
 - [Comparação](#comparação)
+- [O site](#o-site)
 - [Mais projetos de kwy404](#mais-projetos-de-kwy404)
 - [Autor](#autor)
 - [Licença](#licença)
@@ -67,6 +68,8 @@ npx kastor-orm init
 ```
 
 O assistente pergunta qual é o seu banco, cria o `kastor.config.ts`, um schema de exemplo, um seed e o `.env`, instala os pacotes e então cria as tabelas e roda uma primeira consulta. Escolha SQLite para não precisar de servidor nenhum. Sem um terminal interativo, passe as respostas como opções: `npx kastor-orm init --db postgres --yes`.
+
+O kastor roda no Node.js 18.18 ou mais novo (a CI testa 18, 20, 22 e 24), Bun, Deno e Cloudflare Workers.
 
 O pacote no npm é `kastor-orm`; o projeto e a CLI se chamam kastor. Rode `npx kastor-orm init` antes de instalar o pacote; depois de instalado, a mesma CLI também responde pelo nome curto, como em `npx kastor migrate dev`.
 
@@ -468,10 +471,15 @@ Cada ORM faz escolhas diferentes, então esta tabela compara abordagens, não pr
 | Mesma API em SQL e MongoDB | Sim | Depende | Geralmente só SQL | Depende |
 | Dependências em tempo de execução | Zero (traga o seu driver) | Depende | Poucas | Várias |
 
+## O site
+
+O [site](https://kwy404.github.io/kastor/) é gerado por `scripts/build-site.mjs` em `docs/`. Feito com Monsoon, Voodoo.js e glyphfox: [Monsoon](https://kwy404.github.io/monsoon/) para a base de CSS, [Voodoo.js](https://kwy404.github.io/Voodoo.js/) para as partes interativas e [glyphfox](https://kwy404.github.io/glyphfox/) para os ícones. Está em inglês, português, espanhol e japonês.
+
 ## Mais projetos de kwy404
 
 - [Monsoon](https://kwy404.github.io/monsoon/): CSS utility-first sem etapa de build
 - [Voodoo.js](https://kwy404.github.io/Voodoo.js/): atributos reativos para HTML puro
+- [glyphfox](https://kwy404.github.io/glyphfox/): ícones que se movem, se transformam e se fundem
 - [breakhound](https://kwy404.github.io/breakhound/): encontre bugs em qualquer biblioteca JavaScript automaticamente
 - [vueleap](https://kwy404.github.io/vueleap/): migração do Vue 2 para o Vue 3
 - [graphemely](https://kwy404.github.io/graphemely/): utilitários de string que respeitam grafemas
