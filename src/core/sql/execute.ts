@@ -332,7 +332,7 @@ async function createMany(c: SqlCompiler, exec: Executor, query: CreateManyQuery
   const groups = new Map<string, { cols: string[]; rows: Record<string, unknown>[]; at: number[] }>();
   query.data.forEach((row, index) => {
     const cols = definedColumns(row);
-    const sig = cols.join('');
+    const sig = cols.join('\u0001');
     let g = groups.get(sig);
     if (!g) groups.set(sig, (g = { cols, rows: [], at: [] }));
     g.rows.push(row);
