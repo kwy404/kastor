@@ -180,7 +180,11 @@ db.users.findMany({ include: { posts: true } }).toSQL(); // [{ sql, params }]
 - `$transaction([...])` uses `executor.batch` (Cloudflare D1) when the
   executor has it and every query is a single statement
   (`Dialect.prepareBatch`); otherwise it uses `executor.transaction`.
-  See NOTES-core.md for which methods are batchable.
+  Not batchable: `update`, `delete`, `hardDelete`, the `OrThrow` finders
+  (they must fail with NOT_FOUND, and a batch cannot roll back after the
+  check), nested writes, `cursor`, `findPage` and `createManyAndReturn`.
+  One query that is not batchable sends the whole array to
+  `executor.transaction`.
 - Soft delete tables: reads, counts, aggregates, updates and relation filters
   skip deleted rows unless `withDeleted: true`; `delete` and `deleteMany` set
   the column, `restore`, `hardDelete` and `hardDeleteMany` are extra methods.
