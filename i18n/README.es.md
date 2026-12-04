@@ -138,7 +138,7 @@ Prueba todo esto sin instalar nada en el [playground en vivo](https://kwy404.git
 La versión para etiqueta script expone todo el núcleo como la variable global `Kastor`, junto con el compilador SQL compartido, de modo que una página puede construir consultas y compilarlas a SQL sin base de datos, como hace el playground del sitio web. Ejecutar consultas requiere un runtime de servidor (Node.js, Bun, Deno o Workers) y un driver.
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/kastor-orm@0.2.1/dist/kastor.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/kastor-orm@0.2.2/dist/kastor.js"></script>
 <script>
   const { kastor, table, t, compileOnlyDialect, defineHooks, placeholderDollar, jsonPostgres } = Kastor
   const users = table('users', { id: t.id(), email: t.string(255).unique() })
@@ -149,7 +149,7 @@ La versión para etiqueta script expone todo el núcleo como la variable global 
 </script>
 ```
 
-Versión como módulo ES: `https://cdn.jsdelivr.net/npm/kastor-orm@0.2.1/dist/kastor.browser.js`.
+Versión como módulo ES: `https://cdn.jsdelivr.net/npm/kastor-orm@0.2.2/dist/kastor.browser.js`.
 
 ## Bases de datos compatibles
 

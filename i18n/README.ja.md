@@ -138,7 +138,7 @@ const authors = await db.users.findMany({
 scriptタグ用のビルドは、コア全体と共有SQLコンパイラをグローバル変数 `Kastor` として公開します。そのため、ウェブサイトのプレイグラウンドのように、ページ上でデータベースなしにクエリを組み立ててSQLにコンパイルできます。クエリの実行にはサーバーランタイム (Node.js、Bun、Deno、Workers) とドライバーが必要です。
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/kastor-orm@0.2.1/dist/kastor.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/kastor-orm@0.2.2/dist/kastor.js"></script>
 <script>
   const { kastor, table, t, compileOnlyDialect, defineHooks, placeholderDollar, jsonPostgres } = Kastor
   const users = table('users', { id: t.id(), email: t.string(255).unique() })
@@ -149,7 +149,7 @@ scriptタグ用のビルドは、コア全体と共有SQLコンパイラをグ�
 </script>
 ```
 
-ESモジュール版: `https://cdn.jsdelivr.net/npm/kastor-orm@0.2.1/dist/kastor.browser.js`。
+ESモジュール版: `https://cdn.jsdelivr.net/npm/kastor-orm@0.2.2/dist/kastor.browser.js`。
 
 ## 対応データベース
 
