@@ -134,9 +134,10 @@ export async function introspectOracle(exec: Executor): Promise<SchemaIR> {
     [],
   );
   const indexes = await exec.query(
-    `SELECT i.table_name, i.index_name, i.uniqueness, ic.column_name, ic.column_position
+    `SELECT i.table_name, i.index_name, i.uniqueness, i.index_type, ic.column_name, ic.column_position, ic.descend, ie.column_expression
      FROM user_indexes i JOIN user_ind_columns ic ON ic.index_name = i.index_name AND ic.table_name = i.table_name
-     WHERE i.index_type IN ('NORMAL', 'NORMAL/REV') AND i.table_name NOT LIKE 'BIN$%' AND i.generated = 'N'
+     LEFT JOIN user_ind_expressions ie ON ie.index_name = ic.index_name AND ie.column_position = ic.column_position
+     WHERE i.index_type IN ('NORMAL', 'NORMAL/REV', 'FUNCTION-BASED NORMAL') AND i.table_name NOT LIKE 'BIN$%' AND i.generated = 'N'
      ORDER BY i.table_name, i.index_name, ic.column_position`,
     [],
   );
@@ -234,18 +235,28 @@ export async function introspectOracle(exec: Executor): Promise<SchemaIR> {
     }
   }
 
-  const indexMap = new Map<string, { table: string; index: IndexIR }>();
+  const indexMap = new Map<string, { table: string; index: IndexIR; special: boolean }>();
   for (const row of indexes.rows) {
     const name = str(row, 'index_name');
     if (backing.has(name)) continue;
     let entry = indexMap.get(name);
     if (!entry) {
-      entry = { table: str(row, 'table_name'), index: { name, columns: [], unique: str(row, 'uniqueness') === 'UNIQUE' } };
+      entry = { table: str(row, 'table_name'), index: { name, columns: [], unique: str(row, 'uniqueness') === 'UNIQUE' }, special: false };
       indexMap.set(name, entry);
     }
-    entry.index.columns.push(str(row, 'column_name'));
+    // Oracle stores a DESC key part as a hidden expression column ("NAME" DESC), and a key part on a
+    // TIMESTAMP WITH TIME ZONE column as SYS_EXTRACT_UTC("NAME"). Any other expression has no neutral form.
+    const expression = str(row, 'column_expression');
+    let column = str(row, 'column_name');
+    if (expression) {
+      const plain = /^\s*(?:SYS_EXTRACT_UTC\(\s*"([^"]+)"\s*\)|"([^"]+)")\s*$/i.exec(expression);
+      if (!plain) entry.special = true;
+      else column = (plain[1] ?? plain[2])!;
+    }
+    entry.index.columns.push(column);
+    if (str(row, 'descend') === 'DESC') (entry.index.desc ??= []).push(column);
   }
-  for (const { table, index } of indexMap.values()) byName.get(table)?.indexes.push(index);
+  for (const { table, index, special } of indexMap.values()) if (!special) byName.get(table)?.indexes.push(index);
 
   return { tables: [...byName.values()].sort((a, b) => a.name.localeCompare(b.name)) };
 }

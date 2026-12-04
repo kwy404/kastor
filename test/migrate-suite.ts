@@ -201,6 +201,19 @@ export function runMigrateSuite(name: string, connect: () => Promise<Connected>,
       expect((await drift(conn.adapter, v2())).ops).toEqual([]);
     });
 
+    it('keeps descending indexes and decimal precision through push and introspection', async () => {
+      const events = table('mg_events', { id: t.id(), amount: t.decimal(12, 4), kind: t.string(40), at: t.datetime() }, { indexes: (e) => [index(e.at, e.id).desc(e.at), index(e.kind).desc()] });
+      const withEvents = v2();
+      withEvents.tables.push(toSchemaIR({ events }).tables[0]!);
+      expect((await push(conn.adapter, withEvents)).kind).toBe('pushed');
+      expect((await drift(conn.adapter, withEvents)).ops).toEqual([]);
+      const live = (await introspect(conn.adapter)).tables.find((x) => x.name === 'mg_events')!;
+      expect(live.indexes.find((i) => i.columns.length === 2)?.desc).toEqual(['at']);
+      expect(live.indexes.find((i) => i.columns[0] === 'kind')?.desc).toEqual(['kind']);
+      expect(live.columns.find((c) => c.name === 'amount')).toMatchObject({ precision: 12, scale: 4 });
+      expect((await push(conn.adapter, v2(), { acceptDataLoss: true })).kind).toBe('pushed');
+    });
+
     it.skipIf(options.pull === false)('db pull writes a schema that matches the database', async () => {
       const live = own(await introspect(conn.adapter));
       const { code } = generateSchema(live, { dialect: conn.adapter.dialect, importFrom: resolve('src/core/schema.ts').replace(/\\/g, '/') });

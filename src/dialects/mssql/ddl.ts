@@ -1,4 +1,5 @@
 import type { ColumnIR, ForeignKeyIR, IndexIR, MigrationOpLike, SchemaIR, TableIR } from '../../core/ir';
+import { indexColumnList } from '../../core/ir';
 import type { MigrationOp } from '../../migrate/ops';
 
 /** `[name]`, with `]` doubled. */
@@ -178,7 +179,7 @@ export function foreignKeyClause(table: string, fk: ForeignKeyIR, schema?: Schem
  * database: many NULLs, unique values otherwise.
  */
 export function createIndex(table: TableIR | undefined, tableName: string, index: IndexIR): string {
-  let sql = `CREATE ${index.unique ? 'UNIQUE ' : ''}INDEX ${quoteIdent(index.name)} ON ${quoteIdent(tableName)} (${list(index.columns)})`;
+  let sql = `CREATE ${index.unique ? 'UNIQUE ' : ''}INDEX ${quoteIdent(index.name)} ON ${quoteIdent(tableName)} (${indexColumnList(index, quoteIdent)})`;
   if (index.unique && table) {
     const nullable = index.columns.filter((c) => table.columns.find((col) => col.name === c)?.nullable);
     if (nullable.length) sql += ` WHERE ${nullable.map((c) => `${quoteIdent(c)} IS NOT NULL`).join(' AND ')}`;

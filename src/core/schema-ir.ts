@@ -84,10 +84,12 @@ export function tableToIR(tbl: AnyTable): TableIR {
   for (const idx of meta.options.indexes?.(meta.columns) ?? []) {
     for (const c of idx.columns) checkOwnColumn(meta.name, c, 'indexes');
     const cols = idx.columns.map((c) => c.name);
+    const desc = (idx.descending ?? []).map((c) => c.name);
     indexes.push({
       name: idx.indexName ?? constraintName(meta.name, ...cols, idx.isUnique ? 'key' : 'idx'),
       columns: cols,
       unique: idx.isUnique,
+      ...(desc.length ? { desc } : {}),
     });
   }
   const names = new Set<string>();

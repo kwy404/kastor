@@ -1,4 +1,5 @@
 import type { ColumnIR, ForeignKeyIR, IndexIR, MigrationOpLike, SchemaIR, TableIR } from '../../core/ir';
+import { indexColumnList } from '../../core/ir';
 import type { MigrationOp } from '../../migrate/ops';
 
 /** Postgres and CockroachDB share almost all DDL; the flavor picks the differences. */
@@ -126,7 +127,7 @@ function foreignKeyClause(fk: ForeignKeyIR): string {
 }
 
 export function createIndexSql(table: string, index: IndexIR): string {
-  return `CREATE ${index.unique ? 'UNIQUE ' : ''}INDEX ${quoteIdent(index.name)} ON ${quoteIdent(table)} (${index.columns.map(quoteIdent).join(', ')})`;
+  return `CREATE ${index.unique ? 'UNIQUE ' : ''}INDEX ${quoteIdent(index.name)} ON ${quoteIdent(table)} (${indexColumnList(index, quoteIdent)})`;
 }
 
 export function createTableSql(flavor: PgFlavor, table: TableIR): string[] {
@@ -139,7 +140,7 @@ export function createTableSql(flavor: PgFlavor, table: TableIR): string[] {
     // Inline indexes are created with the table. A separate CREATE INDEX runs a
     // backfill job, which takes seconds even on an empty table.
     for (const i of table.indexes) {
-      lines.push(`  ${i.unique ? 'UNIQUE ' : ''}INDEX ${quoteIdent(i.name)} (${i.columns.map(quoteIdent).join(', ')})`);
+      lines.push(`  ${i.unique ? 'UNIQUE ' : ''}INDEX ${quoteIdent(i.name)} (${indexColumnList(i, quoteIdent)})`);
     }
     return [`CREATE TABLE ${quoteIdent(table.name)} (\n${lines.join(',\n')}\n)`];
   }

@@ -274,6 +274,7 @@ export class IndexBuilder {
     readonly columns: readonly AnyColumn[],
     readonly isUnique: boolean,
     readonly indexName?: string,
+    readonly descending: readonly AnyColumn[] = [],
   ) {
     if (columns.length === 0) throw errors.schema('An index needs at least one column.', 'Pass columns: index(p.authorId, p.createdAt).');
     for (const c of columns) {
@@ -283,12 +284,24 @@ export class IndexBuilder {
 
   /** Makes the index unique. */
   unique(): IndexBuilder {
-    return new IndexBuilder(this.columns, true, this.indexName);
+    return new IndexBuilder(this.columns, true, this.indexName, this.descending);
   }
 
   /** Custom index name. */
   name(name: string): IndexBuilder {
-    return new IndexBuilder(this.columns, this.isUnique, name);
+    return new IndexBuilder(this.columns, this.isUnique, name, this.descending);
+  }
+
+  /**
+   * Sorts columns of the index descending: `index(p.createdAt, p.id).desc(p.createdAt)`.
+   * With no arguments every column of the index is descending.
+   */
+  desc(...columns: AnyColumn[]): IndexBuilder {
+    const picked = columns.length ? columns : this.columns;
+    for (const c of picked) {
+      if (!this.columns.includes(c)) throw errors.schema('.desc() takes columns of the same index.', 'Example: index(p.createdAt, p.id).desc(p.createdAt).');
+    }
+    return new IndexBuilder(this.columns, this.isUnique, this.indexName, picked);
   }
 }
 

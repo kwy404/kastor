@@ -1,4 +1,5 @@
 import type { ColumnIR, ForeignKeyIR, IndexIR, MigrationOpLike, SchemaIR, TableIR } from '../../core/ir';
+import { indexColumnList } from '../../core/ir';
 import type { MigrationOp } from '../../migrate/ops';
 
 /** `"name"`, case preserved, with `"` doubled. */
@@ -137,7 +138,7 @@ export function foreignKeyClause(fk: ForeignKeyIR): string {
 }
 
 export function createIndex(table: string, index: IndexIR): string {
-  return `CREATE ${index.unique ? 'UNIQUE ' : ''}INDEX ${quoteIdent(shortName(index.name))} ON ${quoteIdent(table)} (${list(index.columns)})`;
+  return `CREATE ${index.unique ? 'UNIQUE ' : ''}INDEX ${quoteIdent(shortName(index.name))} ON ${quoteIdent(table)} (${indexColumnList(index, quoteIdent)})`;
 }
 
 export function createTable(table: TableIR): string[] {

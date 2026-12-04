@@ -108,7 +108,7 @@ export function generateSchema(schema: SchemaIR, options: CodegenOptions = {}): 
       const key = n.keys.get(c.name)!;
       let expr = columnExpr(t, c, singlePk === c.name, options, notes);
       if (singlePk === c.name && !/^t\.(id|bigId)\(\)/.test(expr)) expr += '.primaryKey()';
-      const uniq = t.indexes.find((i) => i.unique && i.columns.length === 1 && i.columns[0] === c.name);
+      const uniq = t.indexes.find((i) => i.unique && i.columns.length === 1 && i.columns[0] === c.name && !i.desc?.length);
       if (uniq && singlePk !== c.name) expr += uniq.name === constraintName(t.name, c.name, 'key') ? '.unique()' : `.unique(${q(uniq.name)})`;
       const fk = inlineFks.get(c.name);
       if (fk) {
@@ -129,14 +129,15 @@ export function generateSchema(schema: SchemaIR, options: CodegenOptions = {}): 
     }
     const tableOpts: string[] = [];
     if (t.primaryKey.length > 1) tableOpts.push(`primaryKey: (c) => [${t.primaryKey.map((p) => `c.${n.keys.get(p)}`).join(', ')}]`);
-    const idx = t.indexes.filter((i) => !(i.unique && i.columns.length === 1));
+    const idx = t.indexes.filter((i) => !(i.unique && i.columns.length === 1 && !i.desc?.length));
     if (idx.length) {
       const items = idx.map((i) => {
         const fn = i.unique ? 'uniqueIndex' : 'index';
         imports.add(fn);
         const cols = i.columns.map((col) => `c.${n.keys.get(col)}`).join(', ');
         const defaultName = constraintName(t.name, ...i.columns, i.unique ? 'key' : 'idx');
-        return `${fn}(${cols})${i.name === defaultName ? '' : `.name(${q(i.name)})`}`;
+        const desc = i.desc?.length ? (i.desc.length === i.columns.length ? '.desc()' : `.desc(${i.desc.map((col) => `c.${n.keys.get(col)}`).join(', ')})`) : '';
+        return `${fn}(${cols})${desc}${i.name === defaultName ? '' : `.name(${q(i.name)})`}`;
       });
       tableOpts.push(`indexes: (c) => [${items.join(', ')}]`);
     }
@@ -209,8 +210,13 @@ function columnExpr(t: TableIR, c: ColumnIR, isSinglePk: boolean, options: Codeg
       base = c.length === undefined || c.length === DEFAULT_STRING_LENGTH ? 't.string()' : `t.string(${c.length})`;
       break;
     case 'decimal':
-      base = (c.precision ?? 10) === 10 && (c.scale ?? 2) === 2 ? 't.decimal()' : `t.decimal(${c.precision ?? 10}, ${c.scale ?? 0})`;
+    {
+      // A precision without a scale is decimal(p, 0) in SQL; t.decimal() alone means decimal(10, 2).
+      const precision = c.precision ?? 10;
+      const scale = c.scale ?? (c.precision === undefined ? 2 : 0);
+      base = precision === 10 && scale === 2 ? 't.decimal()' : `t.decimal(${precision}, ${scale})`;
       break;
+    }
     case 'enum': {
       const values = `[${(c.enumValues ?? []).map(q).join(', ')}]`;
       const custom = c.enumName && c.enumName !== `${t.name}_${c.name}` ? `, ${q(c.enumName)}` : '';

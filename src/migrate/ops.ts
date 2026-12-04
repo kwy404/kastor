@@ -224,7 +224,7 @@ export function describeOp(op: MigrationOp): string {
       return `Alter column ${op.table}.${op.column}: ${parts.join(', ')}`;
     }
     case 'createIndex':
-      return `Create ${op.index.unique ? 'unique index' : 'index'} ${op.index.name} on ${op.table} (${op.index.columns.join(', ')})`;
+      return `Create ${op.index.unique ? 'unique index' : 'index'} ${op.index.name} on ${op.table} (${op.index.columns.map((c) => (op.index.desc?.includes(c) ? `${c} desc` : c)).join(', ')})`;
     case 'dropIndex':
       return `Drop ${op.index.unique ? 'unique index' : 'index'} ${op.index.name} on ${op.table}`;
     case 'addForeignKey':
@@ -320,7 +320,10 @@ export function applyOp(schema: SchemaIR, op: MigrationOp): SchemaIR {
       const t = table(op.table);
       for (const c of t.columns) if (c.name === op.from) c.name = op.to;
       t.primaryKey = renameIn(t.primaryKey, op.from, op.to);
-      for (const i of t.indexes) i.columns = renameIn(i.columns, op.from, op.to);
+      for (const i of t.indexes) {
+        i.columns = renameIn(i.columns, op.from, op.to);
+        if (i.desc) i.desc = renameIn(i.desc, op.from, op.to);
+      }
       for (const f of t.foreignKeys) f.columns = renameIn(f.columns, op.from, op.to);
       for (const other of next.tables) for (const f of other.foreignKeys) if (f.refTable === op.table) f.refColumns = renameIn(f.refColumns, op.from, op.to);
       break;

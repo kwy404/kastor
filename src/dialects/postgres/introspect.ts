@@ -301,7 +301,7 @@ export async function pgIntrospect(flavor: PgFlavor, exec: Executor): Promise<Sc
 
   const indexRows = await exec.query(
     `SELECT t.relname AS table_name, i.relname AS index_name, ix.indisunique AS is_unique, ix.indisprimary AS is_primary,
-            a.attname AS column_name, k.ord AS ord,
+            a.attname AS column_name, k.ord AS ord, (ix.indoption[(k.ord - 1)::int] & 1) = 1 AS is_desc,
             (ix.indpred IS NOT NULL OR ix.indexprs IS NOT NULL) AS is_special
      FROM pg_catalog.pg_index ix
      JOIN pg_catalog.pg_class t ON t.oid = ix.indrelid
@@ -354,6 +354,7 @@ export async function pgIntrospect(flavor: PgFlavor, exec: Executor): Promise<Sc
       indexes.set(key, entry);
     }
     entry.index.columns.push(String(row.column_name));
+    if (row.is_desc === true || row.is_desc === 't') (entry.index.desc ??= []).push(String(row.column_name));
   }
   for (const entry of indexes.values()) {
     const table = tables.get(entry.table)!;

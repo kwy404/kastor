@@ -171,7 +171,7 @@ export async function introspectMssql(exec: Executor): Promise<SchemaIR> {
     [],
   );
   const indexes = await exec.query(
-    `SELECT t.name AS table_name, i.name AS index_name, i.is_unique, i.is_primary_key, c.name AS column_name, ic.key_ordinal
+    `SELECT t.name AS table_name, i.name AS index_name, i.is_unique, i.is_primary_key, c.name AS column_name, ic.key_ordinal, ic.is_descending_key
      FROM sys.indexes i
      JOIN sys.tables t ON t.object_id = i.object_id
      JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id
@@ -246,6 +246,7 @@ export async function introspectMssql(exec: Executor): Promise<SchemaIR> {
       indexMap.set(key, entry);
     }
     entry.index.columns.push(str(row, 'column_name'));
+    if (row.is_descending_key === true || Number(row.is_descending_key) === 1) (entry.index.desc ??= []).push(str(row, 'column_name'));
   }
   for (const { table, index, primary } of indexMap.values()) {
     const t = byName.get(table);

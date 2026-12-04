@@ -82,6 +82,13 @@ export interface IndexIR {
   /** Database column names, in index order. */
   columns: string[];
   unique: boolean;
+  /** Columns sorted descending in the index. Missing or empty means every column is ascending. */
+  desc?: string[];
+}
+
+/** The column list of CREATE INDEX: each quoted column, with DESC where the index sorts it descending. */
+export function indexColumnList(index: Pick<IndexIR, 'columns' | 'desc'>, quote: (name: string) => string): string {
+  return index.columns.map((c) => (index.desc?.includes(c) ? `${quote(c)} DESC` : quote(c))).join(', ');
 }
 
 export type ReferentialAction = 'cascade' | 'restrict' | 'set null' | 'set default' | 'no action';

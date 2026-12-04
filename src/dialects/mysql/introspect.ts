@@ -180,7 +180,7 @@ export async function introspectMysql(exec: Executor, flavor: 'mysql' | 'mariadb
     [],
   );
   const stats = await exec.query(
-    `SELECT TABLE_NAME AS table_name, INDEX_NAME AS index_name, NON_UNIQUE AS non_unique, COLUMN_NAME AS column_name, SEQ_IN_INDEX AS seq
+    `SELECT TABLE_NAME AS table_name, INDEX_NAME AS index_name, NON_UNIQUE AS non_unique, COLUMN_NAME AS column_name, SEQ_IN_INDEX AS seq, COLLATION AS collation
      FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX`,
     [],
   );
@@ -245,6 +245,8 @@ export async function introspectMysql(exec: Executor, flavor: 'mysql' | 'mariadb
       indexes.set(key, entry);
     }
     entry.index.columns.push(str(row, 'column_name'));
+    // COLLATION is D for a descending key part (MySQL 8 and MariaDB 10.8 keep DESC).
+    if (pick(row, 'collation') === 'D') (entry.index.desc ??= []).push(str(row, 'column_name'));
   }
   for (const { table, index, primary } of indexes.values()) {
     const t = byName.get(table);

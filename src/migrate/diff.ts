@@ -372,7 +372,7 @@ export function storesForeignKeys(dialect: DialectLike | undefined): boolean {
 /* Diff                                                                      */
 /* ------------------------------------------------------------------------ */
 
-const indexKey = (i: IndexIR): string => `${i.unique ? 'u' : 'i'}:${i.columns.join(',')}`;
+const indexKey = (i: IndexIR): string => `${i.unique ? 'u' : 'i'}:${i.columns.map((c) => (i.desc?.includes(c) ? `${c} desc` : c)).join(',')}`;
 const action = (a: string): string => (a === 'restrict' ? 'no action' : a);
 const fkKey = (f: ForeignKeyIR): string => `${f.columns.join(',')}>${f.refTable}(${f.refColumns.join(',')})`;
 const fkFullKey = (f: ForeignKeyIR): string => `${fkKey(f)}:${action(f.onDelete)}:${action(f.onUpdate)}`;

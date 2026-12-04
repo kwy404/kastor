@@ -1,4 +1,5 @@
 import type { ColumnIR, ForeignKeyIR, IndexIR, MigrationOpLike, SchemaIR, TableIR } from '../../core/ir';
+import { indexColumnList } from '../../core/ir';
 import type { MigrationOp } from '../../migrate/ops';
 
 export const quoteIdent = (name: string): string => `"${name.replace(/"/g, '""')}"`;
@@ -147,7 +148,7 @@ function foreignKeyClause(fk: ForeignKeyIR): string {
 }
 
 export function createIndexSql(table: string, index: IndexIR): string {
-  return `CREATE ${index.unique ? 'UNIQUE ' : ''}INDEX ${quoteIdent(index.name)} ON ${quoteIdent(table)} (${index.columns.map(quoteIdent).join(', ')})`;
+  return `CREATE ${index.unique ? 'UNIQUE ' : ''}INDEX ${quoteIdent(index.name)} ON ${quoteIdent(table)} (${indexColumnList(index, quoteIdent)})`;
 }
 
 /** CREATE TABLE without its indexes. */

@@ -100,7 +100,7 @@ const json = (cmd: Doc): string => BSON.EJSON.stringify(cmd, { relaxed: true });
 function indexSpec(model: Model, table: string, index: IndexIR): Doc {
   const info = model.tables.get(table);
   const key: Doc = {};
-  for (const c of index.columns) key[info?.columns.get(c)?.field ?? c] = 1;
+  for (const c of index.columns) key[info?.columns.get(c)?.field ?? c] = index.desc?.includes(c) ? -1 : 1;
   const spec: Doc = { name: index.name, key };
   if (index.unique) spec.unique = true;
   return spec;
@@ -401,7 +401,8 @@ export async function introspectDb(exec: MongoExecutor, sampleSize = 100): Promi
         if (primaryKey.length <= 1) primaryKey = cols;
         continue;
       }
-      indexes.push({ name: idx.name, columns: cols, unique: Boolean(idx.unique) });
+      const desc = Object.keys(idx.key).filter((f) => idx.key[f] === -1).map((f) => fieldToColumn.get(f) ?? f);
+      indexes.push({ name: idx.name, columns: cols, unique: Boolean(idx.unique), ...(desc.length ? { desc } : {}) });
     }
     tables.push({ name: c.name, columns, primaryKey, indexes, foreignKeys: [] });
   }

@@ -207,7 +207,8 @@ export function typeFromDeclared(declared: string, column: ColumnIR): void {
       column.type = 'decimal';
       if (args) {
         column.precision = Number(args[1]);
-        if (args[2] !== undefined) column.scale = Number(args[2]);
+        // DECIMAL(p) means a scale of 0, as in standard SQL.
+        column.scale = args[2] !== undefined ? Number(args[2]) : 0;
       }
       return;
     case 'BOOLEAN':
@@ -381,10 +382,19 @@ async function readTable(exec: Executor, name: string, parsed: ParsedTable): Pro
     if (names.some((n) => n === null)) continue;
     const unique = Number(row.unique) === 1;
     const auto = indexName.startsWith('sqlite_autoindex_');
+    // index_xinfo adds the sort order of each key column. Drivers that refuse the pragma keep ascending.
+    let desc: string[] = [];
+    try {
+      const x = await exec.query(`PRAGMA index_xinfo(${q(indexName)})`, []);
+      desc = x.rows.filter((c) => Number(c.key) === 1 && Number(c.desc) === 1 && c.name !== null && c.name !== undefined).map((c) => String(c.name));
+    } catch {
+      desc = [];
+    }
     indexes.push({
       name: auto ? `${name}_${(names as string[]).join('_')}_key` : indexName,
       columns: names as string[],
       unique,
+      ...(desc.length ? { desc } : {}),
     });
   }
   indexes.sort((a, b) => a.name.localeCompare(b.name));
