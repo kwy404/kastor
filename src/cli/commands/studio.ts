@@ -23,12 +23,13 @@ export async function studio(ctx: CliContext): Promise<number> {
   const project = await openProject(ctx);
   header(ctx, 'studio', project);
   const { ui } = ctx;
+  const wantedPort = opt.num(ctx, 'port') ?? project.loaded.config.studio?.port;
   let server;
   try {
     server = await ui.task('Reading the database', () =>
       startStudio({
         adapter: project.adapter,
-        port: opt.num(ctx, 'port') ?? project.loaded.config.studio?.port,
+        port: wantedPort,
         version: ctx.version,
         readOnly: opt.bool(ctx, 'read-only'),
       }),
@@ -37,7 +38,7 @@ export async function studio(ctx: CliContext): Promise<number> {
   } catch (error) {
     await project.close().catch(() => undefined);
     if ((error as NodeJS.ErrnoException).code === 'EADDRINUSE') {
-      ui.error(`Port ${opt.num(ctx, 'port')} is taken.`, 'Pick another one with --port, or leave --port out to use the next free port.');
+      ui.error(`Port ${wantedPort} is taken.`, 'Pick another one with --port, or remove the port from kastor.config.ts and leave --port out to use the next free port.');
       return 1;
     }
     throw error;
