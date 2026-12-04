@@ -407,15 +407,25 @@ function totalOrder(m: ModelMeta, order: OrderByIR[]): OrderByIR[] {
   return out;
 }
 
+/** PostgreSQL, CockroachDB and Oracle sort NULL after every value; the other databases sort it before. */
+const NULLS_LARGEST = new Set(['postgres', 'cockroach', 'oracle']);
+
 /** Rows at or after (inclusive) or strictly after the key values, in `order`. */
-function keyset(order: OrderByIR[], values: unknown[], inclusive: boolean): WhereIR {
+function keyset(m: ModelMeta, order: OrderByIR[], values: unknown[], inclusive: boolean, nullsLargest: boolean): WhereIR {
   const branches: WhereIR[] = [];
   order.forEach((o, i) => {
     if (o.kind !== 'column') return;
     const v = values[i];
     const prefix = order.slice(0, i).map((p, j) => eq((p as { column: string }).column, values[j]));
-    if (v === null || v === undefined) return;
-    branches.push({ kind: 'and', items: [...prefix, { kind: 'compare', column: o.column, op: o.direction === 'asc' ? 'gt' : 'lt', value: v }] });
+    const nullable = !!m.byColumn.get(o.column)?.config.nullable;
+    const nullsLast = o.nulls ? o.nulls === 'last' : nullsLargest === (o.direction === 'asc');
+    if (v === null || v === undefined) {
+      // After a NULL come the values when NULLs sort first, and nothing when they sort last.
+      if (nullable && !nullsLast) branches.push({ kind: 'and', items: [...prefix, { kind: 'null', column: o.column, negate: true }] });
+      return;
+    }
+    const after: WhereIR = { kind: 'compare', column: o.column, op: o.direction === 'asc' ? 'gt' : 'lt', value: v };
+    branches.push({ kind: 'and', items: [...prefix, nullable && nullsLast ? { kind: 'or', items: [after, { kind: 'null', column: o.column, negate: false }] } : after] });
   });
   if (inclusive) branches.push({ kind: 'and', items: order.map((o, j) => eq((o as { column: string }).column, values[j])) });
   return { kind: 'or', items: branches };
@@ -664,7 +674,7 @@ function delegate(session: SessionImpl, m: ModelMeta): ModelClient<any, any, any
     if (!row) return false;
     const values = order.map((o) => row[m.byColumn.get((o as { column: string }).column)!.key]);
     read.orderBy = order;
-    read.where = and(read.where, keyset(order, values, true));
+    read.where = and(read.where, keyset(m, order, values, true, NULLS_LARGEST.has(rt.dialect.name)));
     return true;
   };
 
@@ -806,7 +816,7 @@ function delegate(session: SessionImpl, m: ModelMeta): ModelClient<any, any, any
         read.orderBy = backward ? reverseOrder(order) : order;
         if (cursor != null) {
           if (typeof cursor !== 'string') throw errors.invalidArgument(`${m.key}.findPage cursors are strings.`, 'Pass pageInfo.endCursor as after.');
-          read.where = and(read.where, keyset(read.orderBy, decodeCursor(m, cursor, order.length), false));
+          read.where = and(read.where, keyset(m, read.orderBy, decodeCursor(m, cursor, order.length), false, NULLS_LARGEST.has(rt.dialect.name)));
         }
         read.take = first + 1;
         return { read, first, backward, cursor, orderFields };
