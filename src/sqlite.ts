@@ -8,9 +8,10 @@
  * const db = kastor({ adapter: sqlite(new Database('app.db')), schema })
  * ```
  */
+import { errors } from './core/errors';
 import type { Adapter } from './core/ir';
 import { sqliteDialect } from './dialects/sqlite/dialect';
-import { syncConnection, type SyncSqliteDriver } from './dialects/sqlite/drivers';
+import { detectSyncDriver, syncConnection, type SyncSqliteDriver } from './dialects/sqlite/drivers';
 import { syncExecutor } from './dialects/sqlite/executor-sync';
 
 export interface SqliteOptions {
@@ -19,10 +20,39 @@ export interface SqliteOptions {
    * off unless the build says otherwise; kastor turns it on. Default `true`.
    */
   foreignKeys?: boolean;
+  /**
+   * SQLite's built in `LOWER()` and `UPPER()` only change ASCII letters, so
+   * `mode: 'insensitive'` does not match `Élan` with `élan`. With `true`,
+   * kastor replaces both functions on this connection with JavaScript's
+   * Unicode aware `toLowerCase()` and `toUpperCase()`. Needs better-sqlite3
+   * or a node:sqlite with `DatabaseSync#function` (Node 22.13 and later).
+   * Rebuild expression indexes that use LOWER() or UPPER() after turning it on.
+   * Default `false`.
+   */
+  unicodeCase?: boolean;
+}
+
+type FunctionRegistry = { function?: (name: string, options: { deterministic: boolean }, fn: (value: unknown) => unknown) => unknown };
+
+/** Replaces LOWER() and UPPER() with Unicode aware versions on drivers that can register functions. */
+function registerUnicodeCase(db: SyncSqliteDriver): void {
+  const kind = detectSyncDriver(db);
+  const register = (db as FunctionRegistry).function;
+  if (kind === 'bun:sqlite' || typeof register !== 'function') {
+    throw errors.invalidArgument(
+      `sqlite({ unicodeCase: true }) needs a driver that can register SQL functions, and ${kind ?? 'this driver'} cannot.`,
+      'Use better-sqlite3 or node:sqlite on Node 22.13 or later, or keep a lower case copy of the column and filter on it.',
+    );
+  }
+  const lower = (v: unknown) => (typeof v === 'string' ? v.toLowerCase() : v);
+  const upper = (v: unknown) => (typeof v === 'string' ? v.toUpperCase() : v);
+  register.call(db, 'lower', { deterministic: true }, lower);
+  register.call(db, 'upper', { deterministic: true }, upper);
 }
 
 /** Adapter for a better-sqlite3 Database, a node:sqlite DatabaseSync or a bun:sqlite Database. */
 export function sqlite(db: SyncSqliteDriver, options: SqliteOptions = {}): Adapter {
+  if (options.unicodeCase) registerUnicodeCase(db);
   const connection = syncConnection(db);
   connection.execute(`PRAGMA foreign_keys = ${options.foreignKeys === false ? 'OFF' : 'ON'}`, []);
   return { dialect: sqliteDialect, executor: syncExecutor(connection) };
