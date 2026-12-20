@@ -210,7 +210,7 @@ export function topbar(p) {
       ${p.dbSwitch ? dbSwitch('db-switch', p.lang) : ''}
       ${langSwitch(p, prefix)}
       <button type="button" class="search-btn" data-search-open v-hotkey="mod+k" aria-haspopup="dialog" aria-label="${t.chrome.searchLabel}">${ui('search')}<span class="search-label">${t.chrome.search}</span><kbd class="kbd kbd-sm">Ctrl K</kbd></button>
-      <a href="${GITHUB}" class="icon-btn gh-btn" aria-label="${t.chrome.github}">${ui('github')}</a>
+      <style>@media(max-width:480px){.sponsor-link{display:none!important}}</style><a class="icon-btn gh-btn sponsor-link" href="https://github.com/sponsors/kwy404" rel="noopener" aria-label="Sponsor" title="Sponsor"><svg class="ic" viewBox="0 0 24 24" style="fill:#ea4aaa;stroke:none" aria-hidden="true" focusable="false"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.2 0 4 1.2 5.4 3.1 1.4-1.9 3.2-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg></a><a href="${GITHUB}" class="icon-btn gh-btn" aria-label="${t.chrome.github}">${ui('github')}</a>
       <button type="button" class="icon-btn theme-btn" v-theme-toggle aria-label="${t.chrome.theme}" title="${t.chrome.theme}">${ui('sun', 'ic ti-light')}${ui('moon', 'ic ti-dark')}</button>
       <a href="${homeOf}#start" class="btn btn-sm top-cta">${t.chrome.getStarted}</a>
       <button type="button" class="icon-btn nav-btn" aria-controls="topnav" :aria-expanded="open ? 'true' : 'false'" aria-expanded="false" @click="open = !open" aria-label="${t.chrome.menu}">${ui('menu')}</button>
